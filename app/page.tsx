@@ -6,7 +6,7 @@ import { docs } from "@/lib/site";
 const questions = [
   [
     "What can my agent run?",
-    "The private pilot supports short shell scripts from a pinned Git revision. Projects run offline on BusyBox or Ubuntu. Include dependencies in the approved project or use tools already in the image. Each script has a 10-second limit.",
+    "Agents can run approved shell scripts from a pinned Git revision. Projects run offline on BusyBox or Ubuntu. Include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
   ],
   [
     "What happens if the agent disconnects?",
