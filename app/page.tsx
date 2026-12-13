@@ -1,7 +1,7 @@
 import { Navigation } from "@/components/navigation";
 import { Example, Showcase } from "@/components/example";
 import { Brand, Icon } from "@/components/icons";
-import { docs, login } from "@/lib/site";
+import { docs } from "@/lib/site";
 
 const questions = [
   [
@@ -84,8 +84,8 @@ export default function Home() {
                 See what your agents are running in one place. Open a task for
                 its timeline, script output and cleanup status.
               </p>
-              <a className="primary" href={login}>
-                Open My work <Icon name="arrow" />
+              <a className="primary" href={docs + "/docs/my-work"}>
+                Read the My work guide <Icon name="arrow" />
               </a>
             </div>
             <Showcase />
@@ -117,9 +117,6 @@ export default function Home() {
           <nav aria-label="Footer">
             <a href={docs + "/docs/agents/mcp"}>Agent setup</a>
             <a href={docs + "/docs/reference/limits"}>Limits</a>
-            <a href={login}>
-              Sign in <Icon name="external" size={14} />
-            </a>
           </nav>
           <small>© 2026 Bitop</small>
         </div>

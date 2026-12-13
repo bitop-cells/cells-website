@@ -72,7 +72,6 @@ header {
 .brand,
 nav,
 nav a,
-.login,
 .buttons,
 .primary,
 .subtle,
@@ -101,7 +100,6 @@ nav {
   gap: 36px;
 }
 nav a,
-.login,
 .text-link {
   gap: 7px;
   font-size: 14px;
@@ -117,14 +115,6 @@ summary:hover,
 .subtle:hover {
   color: var(--blue);
 }
-.login {
-  border: 1px solid #c9d3e5;
-  border-radius: 9px;
-  padding: 0 17px;
-  gap: 13px;
-  font-weight: 600;
-}
-.login:hover,
 .subtle:hover {
   background: #eef4ff;
   border-color: #99baff;
@@ -501,12 +491,6 @@ footer small {
     height: 44px;
     margin: 0 -8px 0 10px;
   }
-  .login {
-    margin-left: auto;
-    border: 0;
-    padding: 0 8px;
-    gap: 8px;
-  }
   .nav nav {
     display: none;
     position: absolute;
@@ -588,10 +572,6 @@ footer small {
   }
   .nav {
     height: 62px;
-  }
-  .login {
-    font-size: 13px;
-    padding: 0;
   }
   .hero {
     padding-top: 48px;
@@ -694,7 +674,6 @@ footer small {
     scroll-behavior: smooth;
   }
   .primary,
-  .login,
   .subtle,
   .steps button,
   .track {

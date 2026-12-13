@@ -45,8 +45,10 @@ with sync_playwright() as playwright:
             width
         )
         expect(page.locator("h1")).to_have_count(1)
-        expect(page.locator(".login")).to_have_attribute(
-            "href", "https://platform.cells.bitop.dev/work"
+        expect(page.locator('a[href*="platform.cells.bitop.dev"]')).to_have_count(0)
+        expect(page.get_by_role("link", name="Sign in")).to_have_count(0)
+        expect(page.get_by_role("link", name="Read the My work guide")).to_have_attribute(
+            "href", "https://docs.cells.bitop.dev/docs/my-work"
         )
         if os.getenv("CAPTURES"):
             page.screenshot(
@@ -57,6 +59,7 @@ with sync_playwright() as playwright:
             expect(page.locator("#navigation")).to_be_visible()
             page.keyboard.press("Escape")
             expect(page.locator("#navigation")).to_be_hidden()
+            expect(page.get_by_role("button", name="Open menu")).to_be_focused()
         page.get_by_role("button", name="Play example").click()
         page.get_by_role("button", name="Stop example").click()
         for i in [1, 2, 3]:

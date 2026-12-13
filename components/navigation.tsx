@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { Brand, Icon } from "./icons";
-import { docs, login } from "@/lib/site";
+import { docs } from "@/lib/site";
 
 export function Navigation() {
   const [open, toggle] = useState(false);
@@ -30,9 +30,6 @@ export function Navigation() {
             Docs <Icon name="external" size={14} />
           </a>
         </nav>
-        <a className="login" href={login}>
-          Sign in <Icon name="arrow" size={16} />
-        </a>
         <button
           type="button"
           ref={control}

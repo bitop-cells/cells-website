@@ -17,14 +17,14 @@ for (const file of readdirSync("out", { recursive: true }).filter((f) =>
   }
   assert.doesNotMatch(
     html,
-    /(?:src|srcset)="https?:|localhost|\.internal\b|\/Users\//i,
+    /(?:src|srcset)="https?:|localhost|platform\.cells\.bitop\.dev|\.internal\b|\/Users\//i,
   );
 }
 assert.ok(hashes.size);
 const html = read("out/index.html");
 for (const link of [
   "https://docs.cells.bitop.dev/docs/quickstart",
-  "https://platform.cells.bitop.dev/work",
+  "https://docs.cells.bitop.dev/docs/my-work",
   "#workflow",
   "#workspace",
   "#questions",
