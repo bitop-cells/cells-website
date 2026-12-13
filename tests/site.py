@@ -1,0 +1,76 @@
+"""Exercise the exported product page with production script restrictions and no network."""
+
+import os
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+site = "https://cells.bitop.dev"
+out = root / "out"
+policy = re.search(
+    r'Content-Security-Policy "([^"]+)"',
+    (root / "build/security-headers.conf").read_text(),
+)[1]
+errors = []
+
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    file = (out / (url.path.strip("/") or "index.html")).resolve()
+    if url.netloc != "cells.bitop.dev" or out not in file.parents or not file.is_file():
+        errors.append(route.request.url)
+        route.abort()
+        return
+    route.fulfill(path=file, headers={"Content-Security-Policy": policy})
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(channel=os.getenv("BROWSER_CHANNEL", "chrome"))
+    for width in [1440, 1024, 834, 768, 390, 320]:
+        page = browser.new_page(
+            viewport={"width": width, "height": 900}, reduced_motion="reduce"
+        )
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on(
+            "console",
+            lambda msg: errors.append(msg.text) if msg.type == "error" else None,
+        )
+        page.route("**/*", serve)
+        page.goto(site, wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+            width
+        )
+        expect(page.locator("h1")).to_have_count(1)
+        expect(page.locator(".login")).to_have_attribute(
+            "href", "https://platform.cells.bitop.dev/work"
+        )
+        if os.getenv("CAPTURES"):
+            page.screenshot(
+                path=Path(os.environ["CAPTURES"]) / f"home-{width}.png", full_page=True
+            )
+        if width <= 830:
+            page.get_by_role("button", name="Open menu").click()
+            expect(page.locator("#navigation")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator("#navigation")).to_be_hidden()
+        page.get_by_role("button", name="Play example").click()
+        page.get_by_role("button", name="Stop example").click()
+        for i in [1, 2, 3]:
+            page.locator(".steps button").nth(i).click()
+        expect(page.locator(".state")).to_have_text("Cleanup verified")
+        page.get_by_role("button", name="Replay example").click()
+        expect(page.locator(".state")).to_have_text("Task queued")
+        page.get_by_role("button", name="Stop example").click()
+        page.get_by_role("button", name="Task report").click()
+        expect(page.locator("figure img")).to_have_attribute("src", "/work-detail.png")
+        page.locator("summary").first.click()
+        expect(page.locator("details p").first).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors, errors[:4]
+        print(f"PASS {width}px layout, navigation, task demo, report and FAQ")
+        page.close()
+    browser.close()
