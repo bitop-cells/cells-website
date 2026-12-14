@@ -5,6 +5,7 @@ const paths = {
   box: "m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10",
   report: "M5 3h10l4 4v14H5zM9 11h6M9 15h4",
   check: "m4 12 5 5L20 6",
+  pause: "M7 5v14M17 5v14",
   play: "M6 3v18l14-9Z",
   replay: "M4 10a8 8 0 1 1 1 7M4 4v6h6",
   plus: "M4 12h16M12 4v16",

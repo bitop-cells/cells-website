@@ -23,9 +23,9 @@ export function Navigation() {
           onClick={() => toggle(false)}
           aria-label="Main"
         >
+          <a href="#workflow">How it works</a>
           <a href="#compute">Compute</a>
-          <a href="#workflow">Tasks</a>
-          <a href="#workspace">My work</a>
+          <a href="#workspace">Workspace</a>
           <a href="#networking">Networking</a>
           <a href="#questions">FAQ</a>
           <a href={docs}>

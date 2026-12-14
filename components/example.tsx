@@ -1,208 +1,307 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FlowScene } from "./flow-scene";
 import { Icon } from "./icons";
 
-const examples = {
-  offline: {
-    label: "Offline check",
-    task: "API contracts",
-    steps: [
-      [
-        "Submit",
-        "An agent submits an approved revision and a task ID. The controller records both before the agent disconnects.",
-        "Task queued",
-        "commit 38ac921",
-      ],
-      [
-        "Run",
-        "A runner starts a fresh Linux microVM, copies in the project and runs its approved scripts offline.",
-        "Checking API contracts",
-        "2 scripts · offline",
-      ],
-      [
-        "Collect",
-        "The runner checks the file digest and saves a report with the step results for the owner.",
-        "Report saved",
-        "24 endpoints passed",
-      ],
-      [
-        "Release",
-        "The runner deletes the Cell. The controller records cleanup separately from the test result.",
-        "Cleanup verified",
-        "Cell removed",
-      ],
-    ],
+const stages = [
+  {
+    name: "Launch",
+    title: "Launch two Cells",
+    copy: "The agent requests two Ubuntu Cells with project networking for 30 minutes. The controller checks quota and places both on a worker.",
+    tool: "create_cell",
+    result: "2 Cells running",
   },
-  service: {
-    label: "One-use service",
-    task: "Private service",
-    steps: [
-      [
-        "Submit",
-        "An agent submits a reviewed service plan with one pinned port on a private AMD64 host, with no general egress.",
-        "Task queued",
-        "1 pinned port · AMD64 private",
-      ],
-      [
-        "Run",
-        "The runner starts a private microVM. Once the script signals readiness, the submitting agent can request GET / once.",
-        "Service active",
-        "1 GET / allowed",
-      ],
-      [
-        "Collect",
-        "The controller checks the grant and returns up to 4 KiB of text to the agent. It records the request without saving the response.",
-        "Single read consumed",
-        "duplicates refused",
-      ],
-      [
-        "Release",
-        "Stopping or finishing revokes service access immediately. The runner deletes the Cell and records cleanup separately.",
-        "Cleanup verified",
-        "access revoked · Cell removed",
-      ],
-    ],
+  {
+    name: "Run",
+    title: "Start the services",
+    copy: "The agent names the Cells web and api in the store project, uploads the app and starts both services. They still can’t reach each other.",
+    tool: "start_process",
+    result: "Web and API ready",
   },
-} as const;
+  {
+    name: "Connect",
+    title: "Connect the services",
+    copy: "The agent lets the web server reach the API on port 8000 for five minutes. Neither Cell gets a public URL.",
+    tool: "connect_project",
+    result: "web → api · TCP 8000",
+  },
+  {
+    name: "Resume",
+    title: "Return in a new chat",
+    copy: "The chat closes. Both services keep running. A minute later the agent reconnects with the same runner and checks the original Cell IDs.",
+    tool: "list_cells",
+    result: "2 existing Cells found",
+  },
+  {
+    name: "Release",
+    title: "Save files and release",
+    copy: "The agent saves the results, closes the connection and deletes both Cells. Their quota slots return once cleanup is verified.",
+    tool: "delete_cell",
+    result: "2 slots released",
+  },
+] as const;
 
-type Mode = keyof typeof examples;
+type Mode = "auto" | "play" | "paused" | "selected" | "ended";
 
 export function Example() {
-  const [mode, setMode] = useState<Mode>("offline");
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const active = examples[mode];
-  const steps = active.steps;
+  const [index, select] = useState(0);
+  const [mode, setMode] = useState<Mode>("auto");
+  const [visible, setVisible] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const canvas = useRef<HTMLDivElement>(null);
+  const stage = stages[index];
+  const ended = mode === "ended";
+  const playing = mode === "play" || (mode === "auto" && !reduced);
+  const running = playing && visible;
+  const motion = !reduced && (playing || mode === "paused");
+
   useEffect(() => {
-    if (!playing) return;
-    const handle = window.setTimeout(() => {
-      if (index === steps.length - 1) setPlaying(false);
-      else setIndex(index + 1);
-    }, 3200);
-    return () => clearTimeout(handle);
-  }, [index, playing, steps.length]);
-  function chooseMode(next: Mode) {
-    if (next === mode) return;
-    setPlaying(false);
-    setMode(next);
-    setIndex(0);
+    const frame = canvas.current!;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const size = window.matchMedia("(max-width: 580px)");
+    const layout = () => setCompact(size.matches);
+    const preferenceChanged = () => {
+      setReduced(preference.matches);
+      if (preference.matches) setMode("selected");
+    };
+    layout();
+    setReduced(preference.matches);
+    preference.addEventListener("change", preferenceChanged);
+    size.addEventListener("change", layout);
+    let inView = false;
+    const update = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.35;
+        update();
+      },
+      { threshold: [0, 0.35] },
+    );
+    const watch = document.querySelector<HTMLAnchorElement>(
+      ".intro a[href='#workflow']",
+    );
+    const restart = () => {
+      select(0);
+      setMode(preference.matches ? "selected" : "play");
+    };
+    watch?.addEventListener("click", restart);
+    observer.observe(frame);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      watch?.removeEventListener("click", restart);
+      document.removeEventListener("visibilitychange", update);
+      preference.removeEventListener("change", preferenceChanged);
+      size.removeEventListener("change", layout);
+    };
+  }, []);
+
+  function toggle() {
+    if (playing) {
+      setMode("paused");
+      return;
+    }
+    if (ended || (mode === "selected" && index === stages.length - 1))
+      select(0);
+    setMode("play");
   }
+
+  function advance() {
+    if (!playing) return;
+    if (index < stages.length - 1) select(index + 1);
+    else setMode("ended");
+  }
+
+  const replay = ended || (mode === "selected" && index === stages.length - 1);
   return (
     <section
+      className="container walkthrough"
       id="workflow"
-      className="container workflow"
-      aria-labelledby="lifecycle"
+      aria-labelledby="walkthrough-title"
     >
-      <div className="row">
-        <h2 id="lifecycle">How a task runs</h2>
-        <div className="controls">
-          <div className="mode" role="group" aria-label="Example task type">
-            {(["offline", "service"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={mode === key}
-                onClick={() => chooseMode(key)}
-              >
-                {examples[key].label}
-              </button>
+      <div className="walk-head">
+        <div>
+          <span className="label">Agent walkthrough</span>
+          <h2 id="walkthrough-title">One agent. Two private Cells.</h2>
+        </div>
+        <p>
+          Follow a coding agent as it brings a web app online inside a private
+          project. This example uses an approved network connection.
+        </p>
+      </div>
+      <div
+        className="flow"
+        data-step={index}
+        data-running={running}
+        data-motion={motion}
+      >
+        <div className="chapters" role="group" aria-label="Walkthrough steps">
+          {stages.map((item, i) => (
+            <button
+              key={item.name}
+              type="button"
+              aria-pressed={i === index}
+              aria-label={item.title}
+              aria-controls="flow-frame"
+              onClick={() => {
+                select(i);
+                setMode("selected");
+              }}
+            >
+              <span className="chapter-number">
+                {i < index || ended ? (
+                  <Icon name="check" size={16} />
+                ) : (
+                  "0" + (i + 1)
+                )}
+              </span>
+              <span>
+                <strong>{item.title}</strong>
+                <span className="short-title">{item.name}</span>
+                <span className="chapter-copy">{item.copy}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div
+          ref={canvas}
+          id="flow-frame"
+          className="flow-frame"
+          role="group"
+          aria-label="Animated example of a private project"
+        >
+          <div className="flow-bar">
+            <span>
+              <Icon name="box" size={17} /> store{" "}
+              <span className="flow-sample">Sample project</span>
+            </span>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={
+                playing
+                  ? "Pause walkthrough"
+                  : replay
+                    ? "Replay walkthrough"
+                    : "Play walkthrough"
+              }
+            >
+              <Icon
+                name={playing ? "pause" : replay ? "replay" : "play"}
+                size={15}
+              />
+              {playing
+                ? "Pause"
+                : replay
+                  ? "Replay"
+                  : mode === "paused"
+                    ? "Resume"
+                    : "Play"}
+            </button>
+          </div>
+          <FlowScene
+            compact={compact}
+            stage={index}
+            running={running && motion}
+          />
+          <div className="flow-output">
+            <code>
+              <span aria-hidden="true">›</span>
+              {stage.tool}
+            </code>
+            <span className="flow-result">
+              <Icon name="check" size={16} />
+              {stage.result}
+            </span>
+          </div>
+          <div className="flow-progress" aria-hidden="true">
+            {stages.map((item, i) => (
+              <span key={item.name} data-complete={i < index || ended}>
+                {i === index && (playing || mode === "paused") && (
+                  <span className="flow-clock" onAnimationEnd={advance} />
+                )}
+              </span>
             ))}
           </div>
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => {
-              if (!playing) setIndex(0);
-              setPlaying(!playing);
-            }}
-          >
-            <Icon
-              name={playing ? "close" : index === 3 ? "replay" : "play"}
-              size={15}
-            />
-            {playing
-              ? "Stop example"
-              : index === 3
-                ? "Replay example"
-                : "Play example"}
-          </button>
         </div>
-      </div>
-      <div className="steps">
-        {steps.map(([name, copy], i) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={index === i}
-            onClick={() => {
-              setPlaying(false);
-              setIndex(i);
-            }}
-          >
-            <span className="track">
-              <span className="number">0{i + 1}</span>
-              {name}
-            </span>
-            <span className="copy">{copy}</span>
-          </button>
-        ))}
-      </div>
-      <div className="example" aria-live="polite" aria-atomic="true">
-        <span className="label">Example task</span>
-        <span className="task">{active.task}</span>
-        <Icon name="arrow" size={15} />
-        <span className="state">{steps[index][2]}</span>
-        <span className="value">{steps[index][3]}</span>
+        <div className="mobile-caption">
+          <strong>{stage.title}</strong>
+          <p>{stage.copy}</p>
+        </div>
+        <div
+          className="flow-transcript"
+          aria-live={playing ? "off" : "polite"}
+          aria-atomic="true"
+        >
+          Step {index + 1} of {stages.length}. {stage.title}. {stage.copy}{" "}
+          {stage.tool}. {stage.result}.
+        </div>
       </div>
     </section>
   );
 }
 
+const views = [
+  {
+    title: "Map",
+    file: "overview",
+    height: 1586,
+    phone: 1442,
+    alt: "Ownership map showing the running Cells assigned to api-builder.",
+  },
+  {
+    title: "Cells",
+    file: "cells",
+    height: 1112,
+    phone: 1350,
+    alt: "A list of three assigned Cells with power states and remaining lease times.",
+  },
+  {
+    title: "Agents",
+    file: "agents",
+    height: 1404,
+    phone: 1644,
+    alt: "The api-builder agent uses two of three slots. Its store project has one established TCP stream.",
+  },
+] as const;
+
 export function Showcase() {
-  const [detail, show] = useState(false);
+  const [index, show] = useState(0);
+  const view = views[index];
+  const full = "/work-" + view.file + ".png";
   return (
     <div className="showcase">
-      <div className="switch" role="group" aria-label="Sample screen">
-        <button
-          type="button"
-          aria-pressed={!detail}
-          onClick={() => show(false)}
-        >
-          Overview
-        </button>
-        <button type="button" aria-pressed={detail} onClick={() => show(true)}>
-          Task report
-        </button>
+      <div className="switch" role="group" aria-label="Sample workspace views">
+        {views.map((v, i) => (
+          <button
+            key={v.file}
+            type="button"
+            aria-pressed={index === i}
+            onClick={() => show(i)}
+          >
+            {v.title}
+          </button>
+        ))}
       </div>
       <figure>
-        {detail ? (
-          <img
-            alt="Completed API task, its timeline, two passing steps and a report for 24 endpoints."
-            width="2400"
-            height="1988"
-            src="/work-detail.png"
+        <picture>
+          <source
+            media="(max-width:550px)"
+            srcSet={"/work-" + view.file + "-mobile.png"}
+            width="780"
+            height={view.phone}
           />
-        ) : (
-          <picture>
-            <source
-              media="(max-width:550px)"
-              srcSet="/work-mobile.png"
-              width="780"
-              height="2722"
-            />
-            <img
-              src="/work-overview.png"
-              width="2400"
-              height="2220"
-              alt="Two agents and three assigned Cells in the My work map with quota usage and recent tasks."
-            />
-          </picture>
-        )}
+          <img
+            src={full}
+            width="2400"
+            height={view.height}
+            loading="lazy"
+            alt={view.alt}
+          />
+        </picture>
         <figcaption>
-          Sample workspace ·{" "}
-          <a href={detail ? "/work-detail.png" : "/work-overview.png"}>
-            View full size
-          </a>
+          Sample workspace · <a href={full}>View full size</a>
         </figcaption>
       </figure>
     </div>

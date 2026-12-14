@@ -77,12 +77,7 @@ nav a,
 .primary,
 .subtle,
 .text-link,
-.row,
-.controls,
-.mode,
-.example,
 .kicker,
-.track,
 .switch,
 summary,
 footer .container {
@@ -141,9 +136,7 @@ summary:hover,
   position: relative;
   z-index: 1;
 }
-.label,
-.number,
-.value {
+.label {
   font: 500 12px/1.35 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.085em;
@@ -178,8 +171,7 @@ em {
   color: var(--blue);
   font-style: normal;
 }
-p,
-.copy {
+p {
   color: var(--muted);
   line-height: 1.6;
 }
@@ -220,7 +212,7 @@ p,
   background: white;
 }
 .subtle svg {
-  transform: rotate(90deg);
+  color: var(--blue);
 }
 .art {
   position: relative;
@@ -241,48 +233,9 @@ p,
   background-size: 42px 42px;
   mask-image: radial-gradient(ellipse, #000 10%, transparent 69%);
 }
-.workflow {
-  padding: 58px 0 88px;
-}
-.row {
-  justify-content: space-between;
-  gap: 14px 20px;
-  flex-wrap: wrap;
-}
-.controls {
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.mode {
-  gap: 4px;
-  border: 1px solid var(--line);
-  background: var(--cells-surface);
-  border-radius: 10px;
-  padding: 3px;
-  width: fit-content;
-}
-.mode button {
-  font-size: 13px;
-  font-weight: 550;
-  padding: 0 13px;
-  border-radius: 7px;
-  min-height: 36px;
-  color: var(--muted);
-}
-.mode button:hover {
-  color: var(--cells-ink);
-}
-.mode button[aria-pressed="true"] {
-  color: var(--cells-ink);
-  background: white;
-  box-shadow: 0 1px 2px #0d183814;
-}
 h2 {
   font-size: clamp(32px, 3vw, 42px);
   letter-spacing: -0.055em;
-}
-.workflow h2 {
-  font-size: clamp(26px, 2.3vw, 35px);
 }
 .text-link {
   color: var(--blue);
@@ -292,75 +245,6 @@ h2 {
 .text-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 30px 0 25px;
-}
-.steps button {
-  text-align: left;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-top: 2px solid var(--line);
-  padding: 24px 12% 8px 0;
-  gap: 13px;
-}
-.steps button[aria-pressed="true"] {
-  border-color: var(--blue);
-}
-.steps button:hover .track,
-.steps button[aria-pressed="true"] .track {
-  color: var(--blue);
-}
-.track {
-  font-size: 21px;
-  font-weight: 620;
-  letter-spacing: -0.04em;
-  gap: 12px;
-}
-.number {
-  color: var(--muted);
-  letter-spacing: 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 5px 6px;
-}
-[aria-pressed="true"] .number {
-  background: #eaf1ff;
-  border-color: #cfdeff;
-  color: var(--blue);
-}
-.copy {
-  font-size: 15px;
-  letter-spacing: -0.012em;
-}
-.example {
-  border: 1px solid var(--line);
-  padding: 18px 24px;
-  gap: 18px;
-  background: var(--cells-surface);
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 540;
-  min-height: 68px;
-}
-.example .label {
-  color: var(--muted);
-  font-size: 11px;
-  padding-right: 18px;
-  border-right: 1px solid #cad4e8;
-}
-.state {
-  color: var(--blue);
-}
-.value {
-  margin-left: auto;
-  letter-spacing: 0;
-  color: var(--muted);
-  text-transform: none;
-  font-size: 13px;
 }
 .workspace {
   background:
@@ -442,14 +326,12 @@ h2 {
   border-radius: 12px;
   width: 100%;
   box-shadow: 0 25px 55px #0002;
-  object-fit: cover;
+  object-fit: contain;
   object-position: top;
-  aspect-ratio: 2400/1994;
+  aspect-ratio: 2400/1520;
   background: var(--cells-surface);
 }
-.showcase picture img {
-  object-fit: contain;
-}
+
 figcaption {
   text-align: center;
   font-size: 13px;
@@ -573,10 +455,6 @@ footer small {
   nav {
     gap: 26px;
   }
-  .steps {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 25px;
-  }
   .hero {
     min-height: 490px;
   }
@@ -668,13 +546,6 @@ footer small {
   .demo .pitch {
     max-width: 450px;
   }
-  .example {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .example .label {
-    display: none;
-  }
   footer .container {
     flex-wrap: wrap;
     gap: 18px;
@@ -721,44 +592,12 @@ footer small {
     width: 110%;
     margin-left: -5%;
   }
-  .workflow {
-    padding: 45px 0 55px;
-  }
-  .row {
-    flex-wrap: wrap;
-  }
-  .controls {
-    gap: 12px;
-  }
   .text-link {
     font-size: 13px;
   }
-  .steps {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .steps button {
-    gap: 7px;
-    padding: 16px 0 5px;
-  }
-  .track {
-    font-size: 19px;
-  }
-  .example {
-    padding: 16px;
-    font-size: 13px;
-  }
-  .example .task,
-  .example svg {
-    display: none;
-  }
-  .value {
-    margin: 0;
-    width: 100%;
-  }
   .showcase picture img {
-    aspect-ratio: auto;
+    aspect-ratio: 780/1648;
+    object-position: center;
     width: 100%;
     height: auto;
   }
@@ -804,10 +643,6 @@ footer small {
   .menu {
     margin-left: 4px;
   }
-  .mode button {
-    padding: 0 10px;
-    font-size: 12.5px;
-  }
   footer nav {
     gap: 14px;
   }
@@ -818,9 +653,7 @@ footer small {
   }
   .primary,
   .subtle,
-  .mode button,
-  .steps button,
-  .track {
+  .chapters button {
     transition:
       color 0.15s,
       background-color 0.15s,

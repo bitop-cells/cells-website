@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/inter/index.css";
 import "./brand.css";
 import "./globals.css";
+import "./flow.css";
 import { site, title, description } from "@/lib/site";
 
 export const metadata: Metadata = {

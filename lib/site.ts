@@ -13,6 +13,6 @@ export const docsLinks = {
   mcp: `${docs}/docs/agents/mcp`,
   limits: `${docs}/docs/reference/limits`,
 } as const;
-export const title = "Bitop Cells — Private microVMs for coding agents";
+export const title = "Bitop Cells — Private cloud compute for coding agents";
 export const description =
-  "A private cloud for coding agents. Launch a Linux microVM, test an app and its database, reconnect and manage the fleet.";
+  "Give coding agents Linux machines on your private cloud. Launch Cells, run services, connect projects and resume work across chats with MCP.";

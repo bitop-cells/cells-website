@@ -3,60 +3,60 @@ import { Example, Showcase } from "@/components/example";
 import { Brand, Icon } from "@/components/icons";
 import { docsLinks } from "@/lib/site";
 
-const triagePoints = [
-  "Filter by project or search across up to 2,000 recent tasks.",
-  "Check power, remaining lease and project connections for your linked agents.",
-  "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
+const workspacePoints = [
+  "See which machines belong to each agent.",
+  "Check power, time left on each lease and available quota.",
+  "Follow private connections and see how many streams are open.",
 ];
 
 const computeCards = [
   [
-    "Opt-in pilot",
-    "Dedicated, trusted runner",
-    "An operator enables on-demand compute for one dedicated runner. It needs a compatible controller and launcher and is never registered by default. Use it only with an agent you trust to run shell commands in its own Cell.",
+    "Compute",
+    "Choose a machine",
+    "Start Ubuntu or BusyBox with 1 vCPU, up to 1 GiB of memory and up to 4 GiB of scratch disk. Each Cell gets its own kernel.",
   ],
   [
-    "1 vCPU · isolated by default",
-    "Keep a shell open",
-    "Send lines to Bash on Ubuntu and reconnect to read the output. Test local ports and transfer up to 8 MiB per file. The local sync helper can send selected edits as you work.",
+    "Files and processes",
+    "Keep your app running",
+    "Start a server, keep a shell open or send selected edits with the local sync helper. Transfer files up to 8 MiB each.",
   ],
   [
     "Lifecycle",
-    "Generations and verified deletion",
-    "Each restart gets a new generation and keeps the original expiry. Deletion counts only when the disk and the unit are both confirmed removed. A per-runner quota of 1 to 8 Cells includes stopped ones.",
+    "Pick up where you left off",
+    "Find a machine by Cell ID in a new chat. Stop it to keep its disk, or restart it with a new boot generation. The original lease still applies.",
   ],
 ] as const;
 
 const networkingCards = [
   [
-    "Agent compute",
-    "Choose the network at launch",
-    "An approved runner can download dependencies over public HTTPS on AMD64 Ubuntu. Ask for isolation to keep all traffic inside the VM. Private connections between Cells require a separate experimental approval. A project stays on one worker unless an operator opts in to a two-worker link.",
+    "Isolated",
+    "Run everything in one Cell",
+    "Let the web server, API and database talk over loopback. Your agent can test the whole app inside the machine without opening a public port.",
   ],
   [
-    "Opt-in · AMD64",
-    "One-use task service",
-    "A reviewed plan pins one private port from 1,024 to 65,535. The submitting agent can make one GET / request once a step is announced on a running task. Duplicates are refused and stop revokes access.",
+    "Public HTTPS",
+    "Fetch dependencies",
+    "Approved Ubuntu Cells on AMD64 can reach public package hosts over HTTPS. Private addresses and incoming connections stay blocked.",
   ],
   [
-    "Fleet admin",
-    "Read-only service inventory",
-    "Administrators inspect active service permissions, the configured port and expiry. They can also see agent and operator requests among the latest 20 fleet operations. These views never contact the guest.",
+    "Private projects",
+    "Link services by name",
+    "With separate approval, let one Cell connect to a port on another for up to five minutes. Close the connection early with a single agent call.",
   ],
 ] as const;
 
 const questions = [
   [
     "Can my agent launch its own machine?",
-    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default. Cells are isolated by default and the agent gets no inbound ports. Approved tasks remain the supported path for repeatable checks.",
+    "Yes. This is an opt-in pilot. An operator connects a dedicated, trusted runner to your agent through a compatible controller and launcher. Each runner has a quota of 1 to 8 Cells. Your agent can launch, run commands, transfer files, stop, restart and delete its own machines. Cells are isolated by default.",
   ],
   [
     "Can I run a Cell as a container?",
-    "Today every Cell runs in a Firecracker microVM with its own kernel. We plan to offer containers as an explicit choice because they share the host kernel. The goal is to use the same commands, leases and private networking for both, including connections between a container and a microVM. A request for one type should never silently launch the other.",
+    "Today every Cell runs in a Firecracker microVM with its own kernel. We plan to offer containers as an explicit choice because they share the host kernel. The goal is to use the same commands, leases and private networking for both, including connections between a container and a microVM. Two offline test containers exchanged HTTP through the existing project policy. Managed container launches are still in development.",
   ],
   [
     "Can my agent use an interactive terminal?",
-    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. For now, choose non-interactive commands. A terminal with resizing and Ctrl-C has passed isolated tests and is still awaiting verification on a microVM.",
+    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. For now, choose non-interactive commands. An experimental terminal passed isolated tests for resizing, Ctrl-C and reconnecting without repeating input. It is still awaiting verification on a microVM.",
   ],
   [
     "Can I sync local edits to a Cell?",
@@ -68,15 +68,11 @@ const questions = [
   ],
   [
     "Can my agent’s Cells talk to each other?",
-    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. A project stays on one worker by default. With separate approval, two Cells on different workers can use one directed TCP rule for up to five minutes, with three connections at once. Two live VMs on separate workers verified repeated requests, withdrawal and expiry. The controller can read relayed traffic, so use TLS in the application. Losing either worker’s control link ends the connection. Without approval, run the app and database in one Cell and connect over loopback.",
+    "Yes, with separate approval for project networking. Grouping Cells by itself grants no network access. A project stays on one worker by default. With separate approval, two Cells on different workers can use one directed TCP rule for up to five minutes, with three connections at once. Two live VMs on separate workers verified repeated requests, withdrawal and expiry. The controller can read relayed traffic, so use TLS in the application. Losing either worker’s control link ends the connection. Without approval, run the app and database in one Cell and connect over loopback.",
   ],
   [
     "What can my agent run?",
     "An agent can start a server, run a build or test an API against a database inside an Ubuntu Cell. Bring your dependencies or use an approved HTTPS runner. For a repeatable check, an executor can run approved scripts from a pinned Git revision on BusyBox or Ubuntu.",
-  ],
-  [
-    "Can a task use networking?",
-    "Tasks run offline by default. A reviewed service plan pins one private port from 1,024 to 65,535 on an AMD64 host. The submitting agent can check the request state and expiry in task status. Once the script signals readiness, the agent can read up to 4,096 bytes of text from the service root once. The agent cannot choose the port, path or headers, and the Cell has no outbound access. A stop request revokes unused access. A service plan cannot use the two-hour lease.",
   ],
   [
     "Can I open a running app in my browser?",
@@ -84,27 +80,23 @@ const questions = [
   ],
   [
     "What happens if the agent disconnects?",
-    "An on-demand Cell keeps running until deletion or lease expiry. Reconnect by Cell ID with the same runner and check the current boot before continuing. A submitted task also runs independently. Follow it by task ID in My work.",
+    "An on-demand Cell keeps running until deletion or lease expiry. Reconnect by Cell ID with the same runner and check the current boot before continuing. Use the same runner in a new chat to pick up files and running services. Stopping a Cell ends its processes but keeps its disk and quota slot.",
   ],
   [
     "Can an agent leave a test server running overnight?",
     "An agent’s on-demand Cell lasts at most one hour. Restarting it keeps the original expiry. Standard tasks also have a one-hour limit. An operator can approve up to two hours for an offline project, enough for a script to start a local server and check it repeatedly. The runner removes the Cell when the task ends. For an overnight test, an operator can request a separate Cell for up to 24 hours.",
   ],
   [
-    "How do I find a run from an older revision?",
-    "In My work, enter a revision, project name or task ID. If you have more than one page, choose Search history to check the newest five pages together. Load older tasks to include more results. Open a task to see its timeline and any retained report.",
-  ],
-  [
-    "Who can see my results?",
+    "Who can see my Cells?",
     "My work shows your own tasks and, for linked compute agents, assigned Cells and quota usage. When a worker reports in, you can see power and remaining lease time. Under Agents, check each project’s connection receipt and stream count. Unknown means a current count was unavailable. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
   ],
   [
     "What stays after cleanup?",
-    "Save the files you need before the Cell expires. Deletion removes the microVM and its scratch disk. For approved tasks, history includes a separate cleanup status. Reports are available for seven days. The portal shows text previews for eligible artifacts.",
+    "Download the files you need before the lease ends. After deletion, the runner checks that both the machine and its scratch disk are gone. An uncertain result keeps the slot reserved until cleanup is verified.",
   ],
   [
     "How do I get access?",
-    "Bitop Cells is in private pilot. Ask your administrator to connect a dedicated compute runner to your coding agent. An approved task plan is only needed for the separate task workflow.",
+    "Bitop Cells is in private pilot. Ask your administrator to connect a dedicated compute runner to your coding agent through the Model Context Protocol (MCP). Your team controls who can launch machines and which networks they can reach.",
   ],
 ];
 
@@ -121,24 +113,24 @@ export default function Home() {
             <div className="pitch">
               <div className="label kicker">
                 <span aria-hidden="true" />
-                Private cloud for coding agents
+                Bitop Cells · Private pilot
               </div>
               <h1>
-                Give your agent
+                Cloud compute for
                 <br />
-                its own <em>machine.</em>
+                <em>coding agents.</em>
               </h1>
               <p>
-                Your coding agent can launch a Linux VM, run a server and
-                reconnect to the same machine. You choose its limits and
-                when it expires. Available in our private pilot.
+                Give your agents private Linux machines they can launch, connect
+                and return to across chats. Your team runs the cloud and
+                controls access, quotas and lease limits.
               </p>
               <div className="buttons">
                 <a href={docsLinks.firstCell} className="primary">
                   Get started <Icon name="arrow" />
                 </a>
-                <a className="subtle" href="#compute">
-                  How it works <Icon name="arrow" />
+                <a className="subtle" href="#workflow">
+                  <Icon name="play" size={14} /> Watch the flow
                 </a>
               </div>
             </div>
@@ -153,6 +145,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Example />
         <section
           className="networking compute"
           id="compute"
@@ -161,20 +154,12 @@ export default function Home() {
           <div className="container">
             <div className="net-head">
               <div>
-                <div className="label">On-demand compute · opt-in pilot</div>
-                <h2 id="compute-title">
-                  Launch on demand.
-                  <br />
-                  Delete when done.
-                </h2>
+                <div className="label">On-demand compute</div>
+                <h2 id="compute-title">A Linux workspace for every agent.</h2>
                 <p>
-                  Give your agent an isolated Linux VM. It can start a server,
-                  change a file, run a check and reconnect to the same machine.
-                  On a linked runner, group Cells by project and give each one a
-                  name like api or db. Grouping leaves network access unchanged.
-                  A scoped pilot can briefly connect members on one worker.
-                  An operator can opt in to a link across two workers.
-                  Approved runners can fetch from public HTTPS hosts.
+                  A Cell is a Firecracker microVM with its own files, processes
+                  and a lease of up to an hour. Your agent uses MCP tools to
+                  work inside it while your code editor stays on your computer.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.compute}>
@@ -192,23 +177,18 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <Example />
         <section className="workspace" id="workspace">
           <div className="container demo">
             <div className="pitch">
               <div className="label">My work</div>
-              <h2>
-                See what your
-                <br />
-                agents have.
-              </h2>
+              <h2>See your agents’ cloud.</h2>
               <p>
-                See each agent’s assigned Cells and quota in one map.
-                Switch to a list to find a machine, or open a task to
-                review its output and cleanup status.
+                Open your workspace to see assigned Cells and quota for each
+                linked agent. Select a Cell to find its ID and ask the agent to
+                continue there.
               </p>
               <ul className="points">
-                {triagePoints.map((point) => (
+                {workspacePoints.map((point) => (
                   <li key={point}>
                     <Icon name="check" size={16} />
                     <span>{point}</span>
@@ -230,16 +210,13 @@ export default function Home() {
           <div className="container">
             <div className="net-head">
               <div>
-                <div className="label">Optional networking</div>
-                <h2 id="networking-title">
-                  Test a service.
-                  <br />
-                  Keep it private.
-                </h2>
+                <div className="label">Networking</div>
+                <h2 id="networking-title">Choose what each Cell can reach.</h2>
                 <p>
-                  Run your web server, API and database in one Cell. The agent
-                  checks them from inside the VM over loopback. No public URL
-                  or inbound port is needed.
+                  Choose a network profile at launch. Cells start isolated
+                  unless your operator approves other access. A project groups
+                  machines by name and leaves their network permissions
+                  unchanged.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.networking}>
@@ -282,12 +259,12 @@ export default function Home() {
           <Brand />
           <nav aria-label="Footer">
             <a href={docsLinks.compute}>Agent compute</a>
-            <a href={docsLinks.quickstart}>Task quickstart</a>
             <a href={docsLinks.apps}>Run an app</a>
             <a href={docsLinks.deployment}>Deployment</a>
             <a href={docsLinks.management}>Fleet management</a>
             <a href={docsLinks.networking}>Networking</a>
             <a href={docsLinks.limits}>Limits</a>
+            <a href={docsLinks.quickstart}>One-shot tasks</a>
           </nav>
           <small>© 2026 Bitop</small>
         </div>
