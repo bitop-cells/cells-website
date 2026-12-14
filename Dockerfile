@@ -13,8 +13,8 @@ FROM docker.io/library/nginx:1.31.9-alpine@sha256:90b6bd2aec278b16b98221d64deb1d
 LABEL org.opencontainers.image.source="https://github.com/bitop-cells/cells-website" \
       org.opencontainers.image.description="Bitop Cells product website"
 
-COPY nginx/nginx.conf /etc/nginx/nginx.conf
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=0644 nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --chmod=0644 nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/build/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build --chown=101:101 /src/out/ /usr/share/nginx/html/
 
