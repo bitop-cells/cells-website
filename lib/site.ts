@@ -11,4 +11,4 @@ export const docsLinks = {
 } as const;
 export const title = "Bitop Cells — Private microVMs for coding agents";
 export const description =
-  "Give a local coding agent an on-demand offline microVM in an opt-in pilot, or run a pinned project as a supported task. Read the report and verify cleanup.";
+  "Give a local coding agent an on-demand microVM in an opt-in pilot, isolated by default with optional public HTTPS on approved runners, or run a pinned project as a supported task.";

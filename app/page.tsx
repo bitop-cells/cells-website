@@ -16,7 +16,7 @@ const computeCards = [
     "An operator enables on-demand compute for one dedicated runner. It needs a compatible controller and launcher and is never registered by default. Use it only with an agent you trust to run shell commands in its own Cell.",
   ],
   [
-    "1 vCPU · offline",
+    "1 vCPU · isolated by default",
     "Keep a shell open",
     "Start a background check on Ubuntu and reconnect to read its output. Keep Bash state between calls, check local ports and move binary files up to 8 MiB. Leases run from 15 seconds to one hour.",
   ],
@@ -48,7 +48,11 @@ const networkingCards = [
 const questions = [
   [
     "Can my agent launch its own machine?",
-    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch offline Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default, and the agent gets no general networking. Approved tasks remain the supported path for repeatable checks.",
+    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default. Cells are isolated by default and the agent gets no inbound ports. Approved tasks remain the supported path for repeatable checks.",
+  ],
+  [
+    "Can my agent’s Cell reach the internet?",
+    "Only with a separate approval. An operator can approve public HTTPS access for a trusted, dedicated compute runner whose workers hold a valid policy. Ubuntu Cells on AMD64 from that runner then default to it, and the agent can still request an isolated Cell. Other images and architectures stay isolated, and an explicit internet request for them is refused. A proxy inside the guest relays CONNECT requests for public hostnames to vetted public IPv4 addresses on port 443. It does not inspect TLS. Plain HTTP, other ports, private addresses and inbound connections stay closed. Tasks, service plans and placement preview remain offline, and no runner gains this access by default.",
   ],
   [
     "What can my agent run?",
@@ -111,7 +115,7 @@ export default function Home() {
               <p>
                 Your coding agent can launch a Linux VM, run a server and
                 reconnect to the same machine. You choose its limits and
-                when it expires. Available in our private, offline pilot.
+                when it expires. Available in our private pilot.
               </p>
               <div className="buttons">
                 <a href={docsLinks.compute} className="primary">
@@ -148,9 +152,11 @@ export default function Home() {
                   Delete when done.
                 </h2>
                 <p>
-                  Give your agent an offline Linux VM. It can start a server,
+                  Give your agent an isolated Linux VM. It can start a server,
                   change a file, run a check and reconnect to the same machine.
-                  When the work is done, delete the Cell or let its lease expire.
+                  An approved runner can also let it fetch from public HTTPS
+                  hosts. When the work is done, delete the Cell or let its lease
+                  expire.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.compute}>
