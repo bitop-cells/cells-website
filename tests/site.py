@@ -53,6 +53,16 @@ with sync_playwright() as playwright:
         expect(
             page.get_by_role("link", name="Read the networking guide")
         ).to_have_attribute("href", "https://docs.cells.bitop.dev/docs/networking")
+        expect(
+            page.get_by_role("link", name="Read the agent compute guide")
+        ).to_have_attribute(
+            "href", "https://docs.cells.bitop.dev/docs/agents/compute"
+        )
+        compute = page.locator("#compute")
+        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "Dedicated, trusted runner", "quota of 1 to 8"]:
+            expect(compute).to_contain_text(re.compile(re.escape(text), re.I))
+        expect(compute.locator(".card")).to_have_count(3)
+        expect(page.locator("#workflow")).to_be_attached()  # supported tasks stay
         if os.getenv("CAPTURES"):
             captures = Path(os.environ["CAPTURES"])
             captures.mkdir(parents=True, exist_ok=True)
@@ -86,13 +96,15 @@ with sync_playwright() as playwright:
         page.locator("summary").first.click()
         expect(page.locator("details p").first).to_be_visible()
         for title, limit in [
+            ("Can my agent launch its own machine?", "no general networking"),
             ("How do I find a run from an older revision?", "Search history"),
             ("Can a task use networking?", "one private port from 1,024 to 65,535"),
             ("Can I open a running app in my browser?", "cells-ctl preview-app"),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),
         ]:
             question = page.locator("details").filter(has_text=title)
-            question.locator("summary").click()
+            if not question.evaluate("details => details.open"):
+                question.locator("summary").click()
             expect(question.locator("p")).to_be_visible()
             expect(question.locator("p")).to_contain_text(limit)
             if limit == "cells-ctl preview-app":

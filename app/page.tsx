@@ -9,6 +9,24 @@ const triagePoints = [
   "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
 ];
 
+const computeCards = [
+  [
+    "Opt-in pilot",
+    "Dedicated, trusted runner",
+    "An operator enables on-demand compute for one dedicated runner. It needs a compatible controller and launcher and is never registered by default. Use it only with an agent you trust to run shell commands in its own Cell.",
+  ],
+  [
+    "1 vCPU · offline",
+    "Fixed sizes and leases",
+    "Choose nano (512 MiB memory, 1 GiB disk) or micro (1,024 MiB, 4 GiB) on BusyBox or Ubuntu, with a lease from 15 seconds to one hour. Memory and disk can be trimmed within those bounds.",
+  ],
+  [
+    "Lifecycle",
+    "Generations and verified deletion",
+    "Each restart gets a new generation and keeps the original expiry. Deletion counts only when the disk and the unit are both confirmed removed. A per-runner quota of 1 to 8 Cells includes stopped ones.",
+  ],
+] as const;
+
 const networkingCards = [
   [
     "Default",
@@ -28,6 +46,10 @@ const networkingCards = [
 ] as const;
 
 const questions = [
+  [
+    "Can my agent launch its own machine?",
+    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch one offline Cell, run commands, upload and download small text files, stop and restart it, and delete it. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default, and the agent gets no general networking. Approved tasks remain the supported path for repeatable checks.",
+  ],
   [
     "What can my agent run?",
     "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
@@ -87,8 +109,9 @@ export default function Home() {
                 its own <em>machine.</em>
               </h1>
               <p>
-                Let your agent run code in a fresh Linux microVM. Follow the
-                task, read the results and see when the machine is gone.
+                Let a local agent launch a fresh Linux microVM on demand in an
+                opt-in pilot, or submit an approved project as a supported
+                task. Read the results and see when the machine is gone.
               </p>
               <div className="buttons">
                 <a href={docsLinks.quickstart} className="primary">
@@ -107,6 +130,42 @@ export default function Home() {
                 fetchPriority="high"
                 alt="The project runs inside a microVM with its own scratch disk."
               />
+            </div>
+          </div>
+        </section>
+        <section
+          className="networking compute"
+          id="compute"
+          aria-labelledby="compute-title"
+        >
+          <div className="container">
+            <div className="net-head">
+              <div>
+                <div className="label">On-demand compute · opt-in pilot</div>
+                <h2 id="compute-title">
+                  Launch on demand.
+                  <br />
+                  Delete when done.
+                </h2>
+                <p>
+                  A local coding agent can launch one offline microVM, run
+                  commands in it across tool calls and delete it—no task plan
+                  needed. Cells have no network access. Approved tasks, shown
+                  next, remain the supported path for repeatable checks.
+                </p>
+              </div>
+              <a className="text-link" href={docsLinks.compute}>
+                Read the agent compute guide <Icon name="arrow" size={16} />
+              </a>
+            </div>
+            <div className="cards">
+              {computeCards.map(([tag, heading, body]) => (
+                <article className="card" key={heading}>
+                  <span className="label">{tag}</span>
+                  <h3>{heading}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -200,6 +259,7 @@ export default function Home() {
         <div className="container">
           <Brand />
           <nav aria-label="Footer">
+            <a href={docsLinks.compute}>Agent compute</a>
             <a href={docsLinks.mcp}>Agent setup</a>
             <a href={docsLinks.networking}>Networking</a>
             <a href={docsLinks.limits}>Limits</a>

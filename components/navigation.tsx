@@ -23,6 +23,7 @@ export function Navigation() {
           onClick={() => toggle(false)}
           aria-label="Main"
         >
+          <a href="#compute">Compute</a>
           <a href="#workflow">How it works</a>
           <a href="#workspace">My work</a>
           <a href="#networking">Networking</a>
