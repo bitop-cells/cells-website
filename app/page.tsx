@@ -18,7 +18,7 @@ const computeCards = [
   [
     "1 vCPU · isolated by default",
     "Keep a shell open",
-    "Start a background check on Ubuntu and reconnect to read its output. Keep Bash state between calls, check local ports and move binary files up to 8 MiB. Leases run from 15 seconds to one hour.",
+    "Run a check on Ubuntu and reconnect to read its output. Keep Bash state, test local ports and transfer up to 8 MiB per file. With the local sync helper, you can send selected edits as you work.",
   ],
   [
     "Lifecycle",
@@ -49,6 +49,10 @@ const questions = [
   [
     "Can my agent launch its own machine?",
     "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default. Cells are isolated by default and the agent gets no inbound ports. Approved tasks remain the supported path for repeatable checks.",
+  ],
+  [
+    "Can I sync local edits to a Cell?",
+    "Yes. Run the sync helper on your computer and choose the files to send to a running Ubuntu Cell. For up to five minutes, it copies the selection into a fresh directory whenever the contents change. It preserves earlier copies and stops if it detects conflicting guest edits. The agent gets no access to your local folders.",
   ],
   [
     "Can my agent’s Cell reach the internet?",
