@@ -63,7 +63,7 @@ with sync_playwright() as playwright:
             "href", "https://docs.cells.bitop.dev/docs/agents/compute"
         )
         compute = page.locator("#compute")
-        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "isolated by default", "public HTTPS", "Dedicated, trusted runner", "quota of 1 to 8", "Keep a shell open", "8 MiB"]:
+        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "isolated by default", "public HTTPS", "Dedicated, trusted runner", "quota of 1 to 8", "group Cells by project", "Grouping leaves network access unchanged", "Keep a shell open", "8 MiB"]:
             expect(compute).to_contain_text(re.compile(re.escape(text), re.I))
         expect(compute.locator(".card")).to_have_count(3)
         expect(page.locator("#workflow")).to_be_attached()  # supported tasks stay

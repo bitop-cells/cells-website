@@ -154,9 +154,9 @@ export default function Home() {
                 <p>
                   Give your agent an isolated Linux VM. It can start a server,
                   change a file, run a check and reconnect to the same machine.
-                  An approved runner can also let it fetch from public HTTPS
-                  hosts. When the work is done, delete the Cell or let its lease
-                  expire.
+                  On a linked runner, group Cells by project and give each one a
+                  name like api or db. Grouping leaves network access unchanged.
+                  Approved runners can fetch from public HTTPS hosts.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.compute}>
