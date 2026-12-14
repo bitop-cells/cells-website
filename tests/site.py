@@ -171,6 +171,8 @@ with sync_playwright() as playwright:
             ("What happens if the agent disconnects?", "Reconnect by Cell ID"),
             ("What can my agent run?", "test an API against a database"),
             ("Can I open a running app in my browser?", "cells-ctl preview-app"),
+            ("Can I open a running app in my browser?", "eight authenticated reads"),
+            ("Can I open a running app in my browser?", "a restarted Cell needs a fresh link"),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),
         ]:
             question = page.locator("details").filter(has_text=title)

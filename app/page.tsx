@@ -76,7 +76,7 @@ const questions = [
   ],
   [
     "Can I open a running app in my browser?",
-    "An operator can open a one-use link on their own machine to read up to 64 KiB of plain text from a private Cell. The link expires within 60 seconds. The preview displays HTML as text and does not run scripts. cells-ctl forward allows up to eight text reads of the service root for a local tool. cells-ctl preview-app renders one reviewed, self-contained document in an offline Chromium window and is not meant for hostile code. Agents control none of these, and public preview links are unavailable.",
+    "An operator can open a private Cell’s response as plain text with a one-use link, or use cells-ctl preview-app to interact with a reviewed, self-contained page in offline Chromium. For a local tool, cells-ctl forward allows up to eight authenticated reads of the service root. Each response is limited to 64 KiB. Access ends within 60 seconds, and a restarted Cell needs a fresh link. These tools stay on the operator’s machine. Agents can’t publish a preview link.",
   ],
   [
     "What happens if the agent disconnects?",
