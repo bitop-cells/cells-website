@@ -55,6 +55,10 @@ const questions = [
     "Only with a separate approval. An operator can approve public HTTPS access for a trusted, dedicated compute runner whose workers hold a valid policy. Ubuntu Cells on AMD64 from that runner then default to it, and the agent can still request an isolated Cell. Other images and architectures stay isolated, and an explicit internet request for them is refused. A proxy inside the guest relays CONNECT requests for public hostnames to vetted public IPv4 addresses on port 443. It does not inspect TLS. Plain HTTP, other ports, private addresses and inbound connections stay closed. Tasks, service plans and placement preview remain offline, and no runner gains this access by default.",
   ],
   [
+    "Can my agent’s Cells talk to each other?",
+    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. An approved agent can request a one-way connection between two Cells on one worker for up to five minutes. A trial verified private DNS and one TCP response. A follow-up stream timed out before we could verify live withdrawal. For now, run the app and its database in one Cell and connect over loopback.",
+  ],
+  [
     "What can my agent run?",
     "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
   ],
@@ -156,6 +160,7 @@ export default function Home() {
                   change a file, run a check and reconnect to the same machine.
                   On a linked runner, group Cells by project and give each one a
                   name like api or db. Grouping leaves network access unchanged.
+                  A scoped pilot can briefly connect members on one worker.
                   Approved runners can fetch from public HTTPS hosts.
                 </p>
               </div>
