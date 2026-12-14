@@ -31,7 +31,7 @@ const networkingCards = [
   [
     "Agent compute",
     "Choose the network at launch",
-    "An approved runner can download dependencies over public HTTPS on AMD64 Ubuntu. Ask for isolation to keep all traffic inside the VM. Private connections between Cells require a separate experimental approval.",
+    "An approved runner can download dependencies over public HTTPS on AMD64 Ubuntu. Ask for isolation to keep all traffic inside the VM. Private connections between Cells require a separate experimental approval. A project stays on one worker unless an operator opts in to a two-worker link.",
   ],
   [
     "Opt-in · AMD64",
@@ -56,7 +56,7 @@ const questions = [
   ],
   [
     "Can my agent’s Cells talk to each other?",
-    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. An approved agent can request a one-way connection between two Cells on one worker for up to five minutes. Two real VMs exchanged repeated requests. Withdrawal and expiry each closed the connection and removed private DNS access. Without that approval, run the app and its database in one Cell and connect over loopback.",
+    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. A project stays on one worker by default. With separate approval, two Cells on different workers can use one directed TCP rule for up to five minutes, with three connections at once. Two live VMs on separate workers verified repeated requests, withdrawal and expiry. The controller can read relayed traffic, so use TLS in the application. Losing either worker’s control link ends the connection. Without approval, run the app and database in one Cell and connect over loopback.",
   ],
   [
     "What can my agent run?",
@@ -161,6 +161,7 @@ export default function Home() {
                   On a linked runner, group Cells by project and give each one a
                   name like api or db. Grouping leaves network access unchanged.
                   A scoped pilot can briefly connect members on one worker.
+                  An operator can opt in to a link across two workers.
                   Approved runners can fetch from public HTTPS hosts.
                 </p>
               </div>

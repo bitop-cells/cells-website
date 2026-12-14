@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
             "href", "https://docs.cells.bitop.dev/docs/agents/compute"
         )
         compute = page.locator("#compute")
-        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "isolated by default", "public HTTPS", "Dedicated, trusted runner", "quota of 1 to 8", "group Cells by project", "Grouping leaves network access unchanged", "scoped pilot", "Keep a shell open", "8 MiB"]:
+        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "isolated by default", "public HTTPS", "Dedicated, trusted runner", "quota of 1 to 8", "group Cells by project", "Grouping leaves network access unchanged", "scoped pilot", "link across two workers", "Keep a shell open", "8 MiB"]:
             expect(compute).to_contain_text(re.compile(re.escape(text), re.I))
         expect(compute.locator(".card")).to_have_count(3)
         expect(page.locator("#workflow")).to_be_attached()  # supported tasks stay
@@ -115,6 +115,9 @@ with sync_playwright() as playwright:
             ("Can my agent launch its own machine?", "isolated by default"),
             ("Can my agent’s Cell reach the internet?", "vetted public IPv4 addresses on port 443"),
             ("Can my agent’s Cells talk to each other?", "not enabled on the standing pilot runner"),
+            ("Can my agent’s Cells talk to each other?", "A project stays on one worker by default"),
+            ("Can my agent’s Cells talk to each other?", "use TLS in the application"),
+            ("Can my agent’s Cells talk to each other?", "Two live VMs on separate workers"),
             ("How do I find a run from an older revision?", "Search history"),
             ("What happens if the agent disconnects?", "Reconnect by Cell ID"),
             ("What can my agent run?", "test an API against a database"),
