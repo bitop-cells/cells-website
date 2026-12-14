@@ -84,6 +84,7 @@ with sync_playwright() as playwright:
         page.locator("summary").first.click()
         expect(page.locator("details p").first).to_be_visible()
         for title, limit in [
+            ("How do I find a run from an older revision?", "Search history"),
             ("Can I open a running app in my browser?", "64 KiB"),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),
         ]:

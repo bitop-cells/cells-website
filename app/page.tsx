@@ -4,7 +4,7 @@ import { Brand, Icon } from "@/components/icons";
 import { docsLinks } from "@/lib/site";
 
 const triagePoints = [
-  "Filter by project in the sidebar or phone picker, with counts for the current page.",
+  "Filter by project or search across up to 2,000 recent tasks.",
   "Group runs under Needs attention, In progress and Finished.",
   "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
 ];
@@ -47,6 +47,10 @@ const questions = [
   [
     "Can an agent leave a test server running overnight?",
     "Standard tasks have a one-hour limit. An operator can approve up to two hours for an offline project, enough for a script to start a local server and check it repeatedly. The runner removes the Cell when the task ends. For an overnight test, an operator can request a separate Cell for up to 24 hours.",
+  ],
+  [
+    "How do I find a run from an older revision?",
+    "In My work, enter a revision, project name or task ID. If you have more than one page, choose Search history to check the newest five pages together. Load older tasks to include more results. Open a task to see its timeline and any retained report.",
   ],
   [
     "Who can see my results?",
