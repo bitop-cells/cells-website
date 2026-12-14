@@ -1,20 +1,48 @@
 import { Navigation } from "@/components/navigation";
 import { Example, Showcase } from "@/components/example";
 import { Brand, Icon } from "@/components/icons";
-import { docs } from "@/lib/site";
+import { docsLinks } from "@/lib/site";
+
+const triagePoints = [
+  "Filter by project in the sidebar or phone picker, with counts for the current page.",
+  "Group runs under Needs attention, In progress and Finished.",
+  "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
+];
+
+const networkingCards = [
+  [
+    "Default",
+    "Offline execution",
+    "Tasks run with networking disabled on BusyBox or Ubuntu. Package dependencies in the pinned Git revision so checks stay repeatable.",
+  ],
+  [
+    "Opt-in · AMD64",
+    "One-use task service",
+    "A reviewed plan with port 8080 lets the submitting agent make one private GET / request once a step is announced on a running task. Duplicates are refused and stop revokes access.",
+  ],
+  [
+    "Fleet admin",
+    "Read-only service inventory",
+    "Administrators inspect active service permissions and expiry in the separate private console without contacting the guest or spending the agent’s request.",
+  ],
+] as const;
 
 const questions = [
   [
     "What can my agent run?",
-    "Agents can run approved shell scripts from a pinned Git revision. Projects run offline on BusyBox or Ubuntu. Include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
+    "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the one-hour Cell lease.",
+  ],
+  [
+    "Can a task use networking?",
+    "Tasks run with networking disabled by default. For a reviewed service plan on AMD64, the submitting agent can make one private GET / request to port 8080 after the running task announces a step, with no general internet egress. Stopping the task or reaching expiry revokes access immediately.",
   ],
   [
     "What happens if the agent disconnects?",
-    "Once the controller accepts a task, a configured runner can pick it up independently. You can follow the task ID in My work. If a result is uncertain, check its history before submitting more work.",
+    "Once the controller accepts a task, a configured runner can pick it up independently. Follow the task ID in My work, or ask the submitting agent to request a stop while it runs. If a result is uncertain, check its history before submitting more work.",
   ],
   [
     "Who can see my results?",
-    "My work requires an approved account. Your portal session shows tasks assigned to your own workspace. Platform administrators manage the fleet through a separate private console.",
+    "My work requires an approved account and shows only tasks owned by your workspace, organized by project and attention level. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
   ],
   [
     "What stays after cleanup?",
@@ -51,7 +79,7 @@ export default function Home() {
                 task, read the results and see when the machine is gone.
               </p>
               <div className="buttons">
-                <a href={docs + "/docs/quickstart"} className="primary">
+                <a href={docsLinks.quickstart} className="primary">
                   Get started <Icon name="arrow" />
                 </a>
                 <a className="subtle" href="#workflow">
@@ -81,20 +109,65 @@ export default function Home() {
                 Keep the results.
               </h2>
               <p>
-                See what your agents are running in one place. Open a task for
-                its timeline, script output and cleanup status.
+                Triage agent runs by project and attention level in one
+                read-only workspace. Open a task for its timeline, script output
+                and cleanup status.
               </p>
-              <a className="primary" href={docs + "/docs/my-work"}>
+              <ul className="points">
+                {triagePoints.map((point) => (
+                  <li key={point}>
+                    <Icon name="check" size={16} />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <a className="primary" href={docsLinks.myWork}>
                 Read the My work guide <Icon name="arrow" />
               </a>
             </div>
             <Showcase />
           </div>
         </section>
+        <section
+          className="networking"
+          id="networking"
+          aria-labelledby="networking-title"
+        >
+          <div className="container">
+            <div className="net-head">
+              <div>
+                <div className="label">Optional networking</div>
+                <h2 id="networking-title">
+                  Offline by default.
+                  <br />
+                  Private when approved.
+                </h2>
+                <p>
+                  Standard tasks run without network access. When an operator
+                  approves a private service plan on AMD64, the submitting agent
+                  gets one scoped request—without general egress, port
+                  forwarding or public routes.
+                </p>
+              </div>
+              <a className="text-link" href={docsLinks.networking}>
+                Read the networking guide <Icon name="arrow" size={16} />
+              </a>
+            </div>
+            <div className="cards">
+              {networkingCards.map(([tag, heading, body]) => (
+                <article className="card" key={heading}>
+                  <span className="label">{tag}</span>
+                  <h3>{heading}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
         <section className="container questions" id="questions">
           <div>
             <h2>Common questions</h2>
-            <a className="text-link" href={docs + "/docs"}>
+            <a className="text-link" href={docsLinks.home}>
               Read the docs <Icon name="arrow" size={16} />
             </a>
           </div>
@@ -115,8 +188,9 @@ export default function Home() {
         <div className="container">
           <Brand />
           <nav aria-label="Footer">
-            <a href={docs + "/docs/agents/mcp"}>Agent setup</a>
-            <a href={docs + "/docs/reference/limits"}>Limits</a>
+            <a href={docsLinks.mcp}>Agent setup</a>
+            <a href={docsLinks.networking}>Networking</a>
+            <a href={docsLinks.limits}>Limits</a>
           </nav>
           <small>© 2026 Bitop</small>
         </div>

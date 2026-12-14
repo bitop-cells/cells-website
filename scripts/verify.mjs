@@ -25,8 +25,10 @@ const html = read("out/index.html");
 for (const link of [
   "https://docs.cells.bitop.dev/docs/quickstart",
   "https://docs.cells.bitop.dev/docs/my-work",
+  "https://docs.cells.bitop.dev/docs/networking",
   "#workflow",
   "#workspace",
+  "#networking",
   "#questions",
 ]) {
   assert.ok(html.includes('href="' + link + '"'), link);

@@ -13,6 +13,7 @@
 body,
 h1,
 h2,
+h3,
 figure,
 p {
   margin: 0;
@@ -77,6 +78,8 @@ nav a,
 .subtle,
 .text-link,
 .row,
+.controls,
+.mode,
 .example,
 .kicker,
 .track,
@@ -243,7 +246,36 @@ p,
 }
 .row {
   justify-content: space-between;
-  gap: 8px;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+}
+.controls {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.mode {
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--cells-surface);
+  border-radius: 10px;
+  padding: 3px;
+  width: fit-content;
+}
+.mode button {
+  font-size: 13px;
+  font-weight: 550;
+  padding: 0 13px;
+  border-radius: 7px;
+  min-height: 36px;
+  color: var(--muted);
+}
+.mode button:hover {
+  color: var(--cells-ink);
+}
+.mode button[aria-pressed="true"] {
+  color: var(--cells-ink);
+  background: white;
+  box-shadow: 0 1px 2px #0d183814;
 }
 h2 {
   font-size: clamp(32px, 3vw, 42px);
@@ -353,6 +385,25 @@ h2 {
 .workspace .label {
   color: #90bdff;
 }
+.points {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+.points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #d6e0f5;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.points svg {
+  color: #90bdff;
+  margin-top: 3px;
+}
 .workspace .primary {
   background: white;
   color: var(--cells-ink);
@@ -394,7 +445,7 @@ h2 {
   object-fit: cover;
   object-position: top;
   aspect-ratio: 2400/1994;
-  background: #f6f7fb;
+  background: var(--cells-surface);
 }
 .showcase picture img {
   object-fit: contain;
@@ -408,6 +459,61 @@ figcaption {
 figcaption a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.networking {
+  background: var(--cells-surface);
+  border-bottom: 1px solid var(--line);
+  padding: 84px 0;
+}
+.net-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-bottom: 36px;
+}
+.net-head .label {
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+.net-head h2 {
+  margin-bottom: 16px;
+}
+.net-head p {
+  max-width: 600px;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.net-head .text-link {
+  flex: none;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card .label {
+  color: var(--blue);
+  font-size: 11px;
+}
+.card h3 {
+  font-size: 19px;
+  font-weight: 610;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.card p {
+  font-size: 15px;
+  letter-spacing: -0.012em;
 }
 .questions {
   padding: 98px 0 110px;
@@ -461,6 +567,9 @@ footer small {
 @media (max-width: 1050px) {
   .container {
     width: 90%;
+  }
+  nav {
+    gap: 26px;
   }
   .steps {
     grid-template-columns: repeat(2, 1fr);
@@ -541,6 +650,19 @@ footer small {
     gap: 36px;
     padding: 65px 0;
   }
+  .networking {
+    padding: 65px 0;
+  }
+  .net-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
   .demo .pitch {
     max-width: 450px;
   }
@@ -603,6 +725,9 @@ footer small {
   .row {
     flex-wrap: wrap;
   }
+  .controls {
+    gap: 12px;
+  }
   .text-link {
     font-size: 13px;
   }
@@ -638,6 +763,18 @@ footer small {
   .workspace p {
     font-size: 16px;
   }
+  .points li {
+    font-size: 14px;
+  }
+  .networking {
+    padding: 52px 0;
+  }
+  .net-head p {
+    font-size: 16px;
+  }
+  .card {
+    padding: 20px 18px;
+  }
   .questions {
     gap: 20px;
   }
@@ -665,6 +802,10 @@ footer small {
   .menu {
     margin-left: 4px;
   }
+  .mode button {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
   footer nav {
     gap: 14px;
   }
@@ -675,6 +816,7 @@ footer small {
   }
   .primary,
   .subtle,
+  .mode button,
   .steps button,
   .track {
     transition:

@@ -50,10 +50,13 @@ with sync_playwright() as playwright:
         expect(page.get_by_role("link", name="Read the My work guide")).to_have_attribute(
             "href", "https://docs.cells.bitop.dev/docs/my-work"
         )
+        expect(
+            page.get_by_role("link", name="Read the networking guide")
+        ).to_have_attribute("href", "https://docs.cells.bitop.dev/docs/networking")
         if os.getenv("CAPTURES"):
-            page.screenshot(
-                path=Path(os.environ["CAPTURES"]) / f"home-{width}.png", full_page=True
-            )
+            captures = Path(os.environ["CAPTURES"])
+            captures.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=captures / f"home-{width}.png", full_page=True)
         if width <= 830:
             page.get_by_role("button", name="Open menu").click()
             expect(page.locator("#navigation")).to_be_visible()
@@ -68,6 +71,14 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name="Replay example").click()
         expect(page.locator(".state")).to_have_text("Task queued")
         page.get_by_role("button", name="Stop example").click()
+        page.get_by_role("button", name="One-use service").click()
+        expect(page.locator(".state")).to_have_text("Task queued")
+        page.locator(".steps button").nth(1).click()
+        expect(page.locator(".state")).to_have_text("Service active")
+        page.locator(".steps button").nth(3).click()
+        expect(page.locator(".state")).to_have_text("Cleanup verified")
+        page.get_by_role("button", name="Offline check").click()
+        expect(page.locator(".state")).to_have_text("Task queued")
         page.get_by_role("button", name="Task report").click()
         expect(page.locator("figure img")).to_have_attribute("src", "/work-detail.png")
         page.locator("summary").first.click()

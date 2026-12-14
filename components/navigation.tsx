@@ -25,6 +25,7 @@ export function Navigation() {
         >
           <a href="#workflow">How it works</a>
           <a href="#workspace">My work</a>
+          <a href="#networking">Networking</a>
           <a href="#questions">FAQ</a>
           <a href={docs}>
             Docs <Icon name="external" size={14} />
