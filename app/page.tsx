@@ -17,8 +17,8 @@ const computeCards = [
   ],
   [
     "1 vCPU · offline",
-    "Fixed sizes and leases",
-    "Choose nano (512 MiB memory, 1 GiB disk) or micro (1,024 MiB, 4 GiB) on BusyBox or Ubuntu, with a lease from 15 seconds to one hour. Memory and disk can be trimmed within those bounds.",
+    "Keep a shell open",
+    "Start a background check on Ubuntu and reconnect to read its output. Keep Bash state between calls, check local ports and move binary files up to 8 MiB. Leases run from 15 seconds to one hour.",
   ],
   [
     "Lifecycle",
@@ -48,7 +48,7 @@ const networkingCards = [
 const questions = [
   [
     "Can my agent launch its own machine?",
-    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch one offline Cell, run commands, upload and download small text files, stop and restart it, and delete it. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default, and the agent gets no general networking. Approved tasks remain the supported path for repeatable checks.",
+    "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch offline Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default, and the agent gets no general networking. Approved tasks remain the supported path for repeatable checks.",
   ],
   [
     "What can my agent run?",
@@ -148,10 +148,9 @@ export default function Home() {
                   Delete when done.
                 </h2>
                 <p>
-                  A local coding agent can launch one offline microVM, run
-                  commands in it across tool calls and delete it—no task plan
-                  needed. Cells have no network access. Approved tasks, shown
-                  next, remain the supported path for repeatable checks.
+                  Give your agent an offline Linux VM. It can start a server,
+                  change a file, run a check and reconnect to the same machine.
+                  When the work is done, delete the Cell or let its lease expire.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.compute}>

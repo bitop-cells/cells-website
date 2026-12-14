@@ -59,7 +59,7 @@ with sync_playwright() as playwright:
             "href", "https://docs.cells.bitop.dev/docs/agents/compute"
         )
         compute = page.locator("#compute")
-        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "Dedicated, trusted runner", "quota of 1 to 8"]:
+        for text in ["opt-in pilot", "compatible controller and launcher", "1 vCPU", "Dedicated, trusted runner", "quota of 1 to 8", "Keep a shell open", "8 MiB"]:
             expect(compute).to_contain_text(re.compile(re.escape(text), re.I))
         expect(compute.locator(".card")).to_have_count(3)
         expect(page.locator("#workflow")).to_be_attached()  # supported tasks stay
@@ -67,6 +67,8 @@ with sync_playwright() as playwright:
             captures = Path(os.environ["CAPTURES"])
             captures.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=captures / f"home-{width}.png", full_page=True)
+            compute.screenshot(path=captures / f"compute-{width}.png")
+            page.evaluate("window.scrollTo(0, 0)")
         if width <= 830:
             page.get_by_role("button", name="Open menu").click()
             expect(page.locator("#navigation")).to_be_visible()
