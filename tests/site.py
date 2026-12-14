@@ -114,6 +114,12 @@ with sync_playwright() as playwright:
         expect(page.locator("details p").first).to_be_visible()
         for title, limit in [
             ("Can my agent launch its own machine?", "isolated by default"),
+            ("Can I run a Cell as a container?", "Firecracker microVM"),
+            ("Can I run a Cell as a container?", "share the host kernel"),
+            ("Can I run a Cell as a container?", "between a container and a microVM"),
+            ("Can my agent use an interactive terminal?", "persistent Bash shell"),
+            ("Can my agent use an interactive terminal?", "awaiting verification on a microVM"),
+            ("Who can see my results?", "Unknown means a current count was unavailable"),
             ("Can I sync local edits to a Cell?", "fresh directory"),
             ("Can I sync local edits to a Cell?", "no access to your local folders"),
             ("Can my agent’s Cell reach the internet?", "vetted public IPv4 addresses on port 443"),

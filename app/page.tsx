@@ -5,7 +5,7 @@ import { docsLinks } from "@/lib/site";
 
 const triagePoints = [
   "Filter by project or search across up to 2,000 recent tasks.",
-  "Copy a Cell ID and ask your agent to check its lease.",
+  "Check power, remaining lease and project connections for your linked agents.",
   "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
 ];
 
@@ -18,7 +18,7 @@ const computeCards = [
   [
     "1 vCPU · isolated by default",
     "Keep a shell open",
-    "Run a check on Ubuntu and reconnect to read its output. Keep Bash state, test local ports and transfer up to 8 MiB per file. With the local sync helper, you can send selected edits as you work.",
+    "Send lines to Bash on Ubuntu and reconnect to read the output. Test local ports and transfer up to 8 MiB per file. The local sync helper can send selected edits as you work.",
   ],
   [
     "Lifecycle",
@@ -49,6 +49,14 @@ const questions = [
   [
     "Can my agent launch its own machine?",
     "In an opt-in pilot, yes. An operator enables it for a dedicated, trusted runner with a compatible controller and launcher. The local agent can launch Cells within quota, run commands, transfer files and stop, restart or delete a Cell. Each restart has a new generation, the original expiry stays and a per-runner quota applies. It is not on by default. Cells are isolated by default and the agent gets no inbound ports. Approved tasks remain the supported path for repeatable checks.",
+  ],
+  [
+    "Can I run a Cell as a container?",
+    "Today every Cell runs in a Firecracker microVM with its own kernel. We plan to offer containers as an explicit choice because they share the host kernel. The goal is to use the same commands, leases and private networking for both, including connections between a container and a microVM. A request for one type should never silently launch the other.",
+  ],
+  [
+    "Can my agent use an interactive terminal?",
+    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. For now, choose non-interactive commands. A terminal with resizing and Ctrl-C has passed isolated tests and is still awaiting verification on a microVM.",
   ],
   [
     "Can I sync local edits to a Cell?",
@@ -88,7 +96,7 @@ const questions = [
   ],
   [
     "Who can see my results?",
-    "My work shows your own tasks and, for linked compute agents, assigned Cells and quota usage. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
+    "My work shows your own tasks and, for linked compute agents, assigned Cells and quota usage. When a worker reports in, you can see power and remaining lease time. Under Agents, check each project’s connection receipt and stream count. Unknown means a current count was unavailable. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
   ],
   [
     "What stays after cleanup?",
