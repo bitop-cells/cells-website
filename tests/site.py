@@ -75,6 +75,8 @@ with sync_playwright() as playwright:
         expect(page.locator(".state")).to_have_text("Task queued")
         page.locator(".steps button").nth(1).click()
         expect(page.locator(".state")).to_have_text("Service active")
+        expect(page.locator("#networking")).to_contain_text("configured port")
+        expect(page.locator("body")).not_to_contain_text("8080")
         page.locator(".steps button").nth(3).click()
         expect(page.locator(".state")).to_have_text("Cleanup verified")
         page.get_by_role("button", name="Offline check").click()
@@ -85,13 +87,16 @@ with sync_playwright() as playwright:
         expect(page.locator("details p").first).to_be_visible()
         for title, limit in [
             ("How do I find a run from an older revision?", "Search history"),
-            ("Can I open a running app in my browser?", "64 KiB"),
+            ("Can a task use networking?", "one private port from 1,024 to 65,535"),
+            ("Can I open a running app in my browser?", "cells-ctl preview-app"),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),
         ]:
             question = page.locator("details").filter(has_text=title)
             question.locator("summary").click()
             expect(question.locator("p")).to_be_visible()
             expect(question.locator("p")).to_contain_text(limit)
+            if limit == "cells-ctl preview-app":
+                expect(question.locator("p")).to_contain_text("64 KiB")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors[:4]
         print(f"PASS {width}px layout, navigation, task demo, report and FAQ")

@@ -39,9 +39,9 @@ const examples = {
     steps: [
       [
         "Submit",
-        "An agent submits a reviewed service plan for port 8080 on a private AMD64 host, with no general egress.",
+        "An agent submits a reviewed service plan with one pinned port on a private AMD64 host, with no general egress.",
         "Task queued",
-        "port 8080 · AMD64 private",
+        "1 pinned port · AMD64 private",
       ],
       [
         "Run",

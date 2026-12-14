@@ -18,12 +18,12 @@ const networkingCards = [
   [
     "Opt-in · AMD64",
     "One-use task service",
-    "A reviewed plan with port 8080 lets the submitting agent make one private GET / request once a step is announced on a running task. Duplicates are refused and stop revokes access.",
+    "A reviewed plan pins one private port from 1,024 to 65,535. The submitting agent can make one GET / request once a step is announced on a running task. Duplicates are refused and stop revokes access.",
   ],
   [
     "Fleet admin",
     "Read-only service inventory",
-    "Administrators inspect active service permissions and expiry in the separate private console without contacting the guest or spending the agent’s request.",
+    "Administrators inspect active service permissions, the configured port and expiry. They can also see agent and operator requests among the latest 20 fleet operations. These views never contact the guest.",
   ],
 ] as const;
 
@@ -34,11 +34,11 @@ const questions = [
   ],
   [
     "Can a task use networking?",
-    "Tasks run offline by default. With a reviewed service plan, the submitting agent can check the request state and expiry in task status. Once the script signals readiness, the agent can read the service root once on port 8080. A stop request revokes unused access.",
+    "Tasks run offline by default. A reviewed service plan pins one private port from 1,024 to 65,535 on an AMD64 host. The submitting agent can check the request state and expiry in task status. Once the script signals readiness, the agent can read up to 4,096 bytes of text from the service root once. The agent cannot choose the port, path or headers, and the Cell has no outbound access. A stop request revokes unused access. A service plan cannot use the two-hour lease.",
   ],
   [
     "Can I open a running app in my browser?",
-    "An operator can open a one-use link on their own machine to read up to 64 KiB of plain text from a private Cell. The link expires within 60 seconds. The preview displays HTML as text and does not run scripts. Interactive apps and public preview links are unavailable.",
+    "An operator can open a one-use link on their own machine to read up to 64 KiB of plain text from a private Cell. The link expires within 60 seconds. The preview displays HTML as text and does not run scripts. cells-ctl forward allows up to eight text reads of the service root for a local tool. cells-ctl preview-app renders one reviewed, self-contained document in an offline Chromium window and is not meant for hostile code. Agents control none of these, and public preview links are unavailable.",
   ],
   [
     "What happens if the agent disconnects?",
@@ -157,8 +157,8 @@ export default function Home() {
                 <p>
                   Standard tasks run without network access. When an operator
                   approves a private service plan on AMD64, the submitting agent
-                  gets one scoped request—without general egress, port
-                  forwarding or public routes.
+                  gets one scoped request on the plan’s pinned port—without
+                  general egress, caller control or public routes.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.networking}>
