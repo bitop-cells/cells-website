@@ -30,7 +30,7 @@ const networkingCards = [
 const questions = [
   [
     "What can my agent run?",
-    "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the one-hour Cell lease.",
+    "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
   ],
   [
     "Can a task use networking?",
@@ -46,7 +46,7 @@ const questions = [
   ],
   [
     "Can an agent leave a test server running overnight?",
-    "Agent tasks have a one-hour lease limit, and the runner removes the Cell when the task ends. For longer manual tests, an operator can request a separate Cell for up to 24 hours. Environments that agents can reuse across checks are still in development.",
+    "Standard tasks have a one-hour limit. An operator can approve up to two hours for an offline project, enough for a script to start a local server and check it repeatedly. The runner removes the Cell when the task ends. For an overnight test, an operator can request a separate Cell for up to 24 hours.",
   ],
   [
     "Who can see my results?",
