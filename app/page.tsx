@@ -34,11 +34,19 @@ const questions = [
   ],
   [
     "Can a task use networking?",
-    "Tasks run with networking disabled by default. For a reviewed service plan on AMD64, the submitting agent can make one private GET / request to port 8080 after the running task announces a step, with no general internet egress. Stopping the task or reaching expiry revokes access immediately.",
+    "Tasks run offline by default. With a reviewed service plan, the submitting agent can check the request state and expiry in task status. Once the script signals readiness, the agent can read the service root once on port 8080. A stop request revokes unused access.",
+  ],
+  [
+    "Can I open a running app in my browser?",
+    "An operator can open a one-use link on their own machine to read up to 64 KiB of plain text from a private Cell. The link expires within 60 seconds. The preview displays HTML as text and does not run scripts. Interactive apps and public preview links are unavailable.",
   ],
   [
     "What happens if the agent disconnects?",
     "Once the controller accepts a task, a configured runner can pick it up independently. Follow the task ID in My work, or ask the submitting agent to request a stop while it runs. If a result is uncertain, check its history before submitting more work.",
+  ],
+  [
+    "Can an agent leave a test server running overnight?",
+    "Agent tasks have a one-hour lease limit, and the runner removes the Cell when the task ends. For longer manual tests, an operator can request a separate Cell for up to 24 hours. Environments that agents can reuse across checks are still in development.",
   ],
   [
     "Who can see my results?",

@@ -83,6 +83,14 @@ with sync_playwright() as playwright:
         expect(page.locator("figure img")).to_have_attribute("src", "/work-detail.png")
         page.locator("summary").first.click()
         expect(page.locator("details p").first).to_be_visible()
+        for title, limit in [
+            ("Can I open a running app in my browser?", "64 KiB"),
+            ("Can an agent leave a test server running overnight?", "24 hours"),
+        ]:
+            question = page.locator("details").filter(has_text=title)
+            question.locator("summary").click()
+            expect(question.locator("p")).to_be_visible()
+            expect(question.locator("p")).to_contain_text(limit)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors[:4]
         print(f"PASS {width}px layout, navigation, task demo, report and FAQ")
