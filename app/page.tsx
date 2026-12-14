@@ -5,7 +5,7 @@ import { docsLinks } from "@/lib/site";
 
 const triagePoints = [
   "Filter by project or search across up to 2,000 recent tasks.",
-  "Group runs under Needs attention, In progress and Finished.",
+  "Copy a Cell ID and ask your agent to check its lease.",
   "Inspect live script excerpts, SHA-256 artifact digests and separate cleanup status.",
 ];
 
@@ -76,7 +76,7 @@ const questions = [
   ],
   [
     "Who can see my results?",
-    "My work requires an approved account and shows only tasks owned by your workspace, organized by project and attention level. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
+    "My work shows your own tasks and, for linked compute agents, assigned Cells and quota usage. Fleet operators and administrators manage Cells in a separate console. Only fleet administrators can view Services there.",
   ],
   [
     "What stays after cleanup?",
@@ -104,20 +104,20 @@ export default function Home() {
                 MicroVMs for coding agents
               </div>
               <h1>
-                Give every task
+                Give your agent
                 <br />
                 its own <em>machine.</em>
               </h1>
               <p>
-                Let a local agent launch a fresh Linux microVM on demand in an
-                opt-in pilot, or submit an approved project as a supported
-                task. Read the results and see when the machine is gone.
+                Your coding agent can launch a Linux VM, run a server and
+                reconnect to the same machine. You choose its limits and
+                when it expires. Available in our private, offline pilot.
               </p>
               <div className="buttons">
-                <a href={docsLinks.quickstart} className="primary">
+                <a href={docsLinks.compute} className="primary">
                   Get started <Icon name="arrow" />
                 </a>
-                <a className="subtle" href="#workflow">
+                <a className="subtle" href="#compute">
                   How it works <Icon name="arrow" />
                 </a>
               </div>
@@ -174,14 +174,14 @@ export default function Home() {
             <div className="pitch">
               <div className="label">My work</div>
               <h2>
-                Close the chat.
+                See what your
                 <br />
-                Keep the results.
+                agents have.
               </h2>
               <p>
-                Triage agent runs by project and attention level in one
-                read-only workspace. Open a task for its timeline, script output
-                and cleanup status.
+                See each agent’s assigned Cells and quota in one map.
+                Switch to a list to find a machine, or open a task to
+                review its output and cleanup status.
               </p>
               <ul className="points">
                 {triagePoints.map((point) => (
@@ -259,6 +259,7 @@ export default function Home() {
           <Brand />
           <nav aria-label="Footer">
             <a href={docsLinks.compute}>Agent compute</a>
+            <a href={docsLinks.quickstart}>Task quickstart</a>
             <a href={docsLinks.mcp}>Agent setup</a>
             <a href={docsLinks.networking}>Networking</a>
             <a href={docsLinks.limits}>Limits</a>

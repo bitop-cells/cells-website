@@ -45,6 +45,10 @@ with sync_playwright() as playwright:
             width
         )
         expect(page.locator("h1")).to_have_count(1)
+        expect(page.locator("h1")).to_contain_text("Give your agent")
+        expect(page.get_by_role("link", name="Get started")).to_have_attribute(
+            "href", "https://docs.cells.bitop.dev/docs/agents/compute"
+        )
         expect(page.locator('a[href*="platform.cells.bitop.dev"]')).to_have_count(0)
         expect(page.get_by_role("link", name="Sign in")).to_have_count(0)
         expect(page.get_by_role("link", name="Read the My work guide")).to_have_attribute(
@@ -93,6 +97,8 @@ with sync_playwright() as playwright:
         expect(page.locator(".state")).to_have_text("Cleanup verified")
         page.get_by_role("button", name="Offline check").click()
         expect(page.locator(".state")).to_have_text("Task queued")
+        expect(page.locator("figure img")).to_have_attribute("src", "/work-overview.png")
+        expect(page.locator("#workspace")).to_contain_text("assigned Cells and quota")
         page.get_by_role("button", name="Task report").click()
         expect(page.locator("figure img")).to_have_attribute("src", "/work-detail.png")
         page.locator("summary").first.click()

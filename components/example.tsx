@@ -168,7 +168,7 @@ export function Showcase() {
           aria-pressed={!detail}
           onClick={() => show(false)}
         >
-          All tasks
+          Overview
         </button>
         <button type="button" aria-pressed={detail} onClick={() => show(true)}>
           Task report
@@ -179,7 +179,7 @@ export function Showcase() {
           <img
             alt="Completed API task, its timeline, two passing steps and a report for 24 endpoints."
             width="2400"
-            height="1994"
+            height="1988"
             src="/work-detail.png"
           />
         ) : (
@@ -188,19 +188,19 @@ export function Showcase() {
               media="(max-width:550px)"
               srcSet="/work-mobile.png"
               width="780"
-              height="2586"
+              height="2722"
             />
             <img
-              src="/work-list.png"
+              src="/work-overview.png"
               width="2400"
-              height="1694"
-              alt="Five example tasks in My work organized by project and attention level, including a running integration test and a failed link check."
+              height="2220"
+              alt="Two agents and three assigned Cells in the My work map with quota usage and recent tasks."
             />
           </picture>
         )}
         <figcaption>
           Sample workspace ·{" "}
-          <a href={detail ? "/work-detail.png" : "/work-list.png"}>
+          <a href={detail ? "/work-detail.png" : "/work-overview.png"}>
             View full size
           </a>
         </figcaption>
