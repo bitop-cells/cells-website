@@ -56,7 +56,7 @@ const questions = [
   ],
   [
     "Can my agent’s Cells talk to each other?",
-    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. An approved agent can request a one-way connection between two Cells on one worker for up to five minutes. A trial verified private DNS and one TCP response. A follow-up stream timed out before we could verify live withdrawal. For now, run the app and its database in one Cell and connect over loopback.",
+    "Only in a scoped pilot. Private networking is not enabled on the standing pilot runner. An approved agent can request a one-way connection between two Cells on one worker for up to five minutes. Two real VMs exchanged repeated requests. Withdrawal and expiry each closed the connection and removed private DNS access. Without that approval, run the app and its database in one Cell and connect over loopback.",
   ],
   [
     "What can my agent run?",
