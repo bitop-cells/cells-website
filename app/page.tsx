@@ -56,7 +56,7 @@ const questions = [
   ],
   [
     "Can my agent use an interactive terminal?",
-    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. For now, choose non-interactive commands. An experimental terminal passed isolated tests for resizing, Ctrl-C and reconnecting without repeating input. It is still awaiting verification on a microVM.",
+    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. Interactive terminals are still experimental. In an isolated Firecracker microVM, an agent resized a terminal, interrupted a command with Ctrl-C and reconnected without repeating input.",
   ],
   [
     "Can I sync local edits to a Cell?",
