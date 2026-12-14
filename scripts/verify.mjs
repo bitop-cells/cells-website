@@ -23,6 +23,10 @@ for (const file of readdirSync("out", { recursive: true }).filter((f) =>
 assert.ok(hashes.size);
 const html = read("out/index.html");
 for (const link of [
+  "https://docs.cells.bitop.dev/docs/first-cell",
+  "https://docs.cells.bitop.dev/docs/agents/apps",
+  "https://docs.cells.bitop.dev/docs/operators/deployment",
+  "https://docs.cells.bitop.dev/docs/operators/management",
   "https://docs.cells.bitop.dev/docs/quickstart",
   "https://docs.cells.bitop.dev/docs/my-work",
   "https://docs.cells.bitop.dev/docs/networking",

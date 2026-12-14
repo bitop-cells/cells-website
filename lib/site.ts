@@ -2,6 +2,10 @@ export const site = "https://cells.bitop.dev";
 export const docs = "https://docs.cells.bitop.dev";
 export const docsLinks = {
   home: `${docs}/docs`,
+  firstCell: `${docs}/docs/first-cell`,
+  apps: `${docs}/docs/agents/apps`,
+  deployment: `${docs}/docs/operators/deployment`,
+  management: `${docs}/docs/operators/management`,
   quickstart: `${docs}/docs/quickstart`,
   myWork: `${docs}/docs/my-work`,
   compute: `${docs}/docs/agents/compute`,
@@ -11,4 +15,4 @@ export const docsLinks = {
 } as const;
 export const title = "Bitop Cells — Private microVMs for coding agents";
 export const description =
-  "Give a local coding agent an on-demand microVM in an opt-in pilot, isolated by default with optional public HTTPS on approved runners, or run a pinned project as a supported task.";
+  "A private cloud for coding agents. Launch a Linux microVM, test an app and its database, reconnect and manage the fleet.";

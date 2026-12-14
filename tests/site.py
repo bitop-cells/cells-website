@@ -47,8 +47,16 @@ with sync_playwright() as playwright:
         expect(page.locator("h1")).to_have_count(1)
         expect(page.locator("h1")).to_contain_text("Give your agent")
         expect(page.get_by_role("link", name="Get started")).to_have_attribute(
-            "href", "https://docs.cells.bitop.dev/docs/agents/compute"
+            "href", "https://docs.cells.bitop.dev/docs/first-cell"
         )
+        for label, path in [
+            ("Run an app", "agents/apps"),
+            ("Deployment", "operators/deployment"),
+            ("Fleet management", "operators/management"),
+        ]:
+            expect(page.get_by_role("link", name=label, exact=True)).to_have_attribute(
+                "href", "https://docs.cells.bitop.dev/docs/" + path
+            )
         expect(page.locator('a[href*="platform.cells.bitop.dev"]')).to_have_count(0)
         expect(page.get_by_role("link", name="Sign in")).to_have_count(0)
         expect(page.get_by_role("link", name="Read the My work guide")).to_have_attribute(
@@ -108,6 +116,8 @@ with sync_playwright() as playwright:
             ("Can my agent’s Cell reach the internet?", "vetted public IPv4 addresses on port 443"),
             ("Can my agent’s Cells talk to each other?", "not enabled on the standing pilot runner"),
             ("How do I find a run from an older revision?", "Search history"),
+            ("What happens if the agent disconnects?", "Reconnect by Cell ID"),
+            ("What can my agent run?", "test an API against a database"),
             ("Can a task use networking?", "one private port from 1,024 to 65,535"),
             ("Can I open a running app in my browser?", "cells-ctl preview-app"),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),

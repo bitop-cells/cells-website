@@ -29,9 +29,9 @@ const computeCards = [
 
 const networkingCards = [
   [
-    "Default",
-    "Offline execution",
-    "Tasks run with networking disabled on BusyBox or Ubuntu. Package dependencies in the pinned Git revision so checks stay repeatable.",
+    "Agent compute",
+    "Choose the network at launch",
+    "An approved runner can download dependencies over public HTTPS on AMD64 Ubuntu. Ask for isolation to keep all traffic inside the VM. Private connections between Cells require a separate experimental approval.",
   ],
   [
     "Opt-in · AMD64",
@@ -60,7 +60,7 @@ const questions = [
   ],
   [
     "What can my agent run?",
-    "Agents can run approved shell scripts from a pinned Git revision on BusyBox or Ubuntu. Standard tasks run offline, so include dependencies in the project or use tools already in the image. Scripts have ten seconds by default. A dedicated executor can allow longer steps within the Cell lease.",
+    "An agent can start a server, run a build or test an API against a database inside an Ubuntu Cell. Bring your dependencies or use an approved HTTPS runner. For a repeatable check, an executor can run approved scripts from a pinned Git revision on BusyBox or Ubuntu.",
   ],
   [
     "Can a task use networking?",
@@ -72,11 +72,11 @@ const questions = [
   ],
   [
     "What happens if the agent disconnects?",
-    "Once the controller accepts a task, a configured runner can pick it up independently. Follow the task ID in My work, or ask the submitting agent to request a stop while it runs. If a result is uncertain, check its history before submitting more work.",
+    "An on-demand Cell keeps running until deletion or lease expiry. Reconnect by Cell ID with the same runner and check the current boot before continuing. A submitted task also runs independently. Follow it by task ID in My work.",
   ],
   [
     "Can an agent leave a test server running overnight?",
-    "Standard tasks have a one-hour limit. An operator can approve up to two hours for an offline project, enough for a script to start a local server and check it repeatedly. The runner removes the Cell when the task ends. For an overnight test, an operator can request a separate Cell for up to 24 hours.",
+    "An agent’s on-demand Cell lasts at most one hour. Restarting it keeps the original expiry. Standard tasks also have a one-hour limit. An operator can approve up to two hours for an offline project, enough for a script to start a local server and check it repeatedly. The runner removes the Cell when the task ends. For an overnight test, an operator can request a separate Cell for up to 24 hours.",
   ],
   [
     "How do I find a run from an older revision?",
@@ -88,11 +88,11 @@ const questions = [
   ],
   [
     "What stays after cleanup?",
-    "The runner deletes the microVM and its scratch disk. Task history includes a separate cleanup status. Reports are available for seven days. The portal shows text previews for eligible artifacts.",
+    "Save the files you need before the Cell expires. Deletion removes the microVM and its scratch disk. For approved tasks, history includes a separate cleanup status. Reports are available for seven days. The portal shows text previews for eligible artifacts.",
   ],
   [
     "How do I get access?",
-    "Bitop Cells is in private pilot. Your platform administrator provisions your account and approves the runner and project your agent can use.",
+    "Bitop Cells is in private pilot. Ask your administrator to connect a dedicated compute runner to your coding agent. An approved task plan is only needed for the separate task workflow.",
   ],
 ];
 
@@ -109,7 +109,7 @@ export default function Home() {
             <div className="pitch">
               <div className="label kicker">
                 <span aria-hidden="true" />
-                MicroVMs for coding agents
+                Private cloud for coding agents
               </div>
               <h1>
                 Give your agent
@@ -122,7 +122,7 @@ export default function Home() {
                 when it expires. Available in our private pilot.
               </p>
               <div className="buttons">
-                <a href={docsLinks.compute} className="primary">
+                <a href={docsLinks.firstCell} className="primary">
                   Get started <Icon name="arrow" />
                 </a>
                 <a className="subtle" href="#compute">
@@ -219,15 +219,14 @@ export default function Home() {
               <div>
                 <div className="label">Optional networking</div>
                 <h2 id="networking-title">
-                  Offline by default.
+                  Test a service.
                   <br />
-                  Private when approved.
+                  Keep it private.
                 </h2>
                 <p>
-                  Standard tasks run without network access. When an operator
-                  approves a private service plan on AMD64, the submitting agent
-                  gets one scoped request on the plan’s pinned port—without
-                  general egress, caller control or public routes.
+                  Run your web server, API and database in one Cell. The agent
+                  checks them from inside the VM over loopback. No public URL
+                  or inbound port is needed.
                 </p>
               </div>
               <a className="text-link" href={docsLinks.networking}>
@@ -271,7 +270,9 @@ export default function Home() {
           <nav aria-label="Footer">
             <a href={docsLinks.compute}>Agent compute</a>
             <a href={docsLinks.quickstart}>Task quickstart</a>
-            <a href={docsLinks.mcp}>Agent setup</a>
+            <a href={docsLinks.apps}>Run an app</a>
+            <a href={docsLinks.deployment}>Deployment</a>
+            <a href={docsLinks.management}>Fleet management</a>
             <a href={docsLinks.networking}>Networking</a>
             <a href={docsLinks.limits}>Limits</a>
           </nav>
