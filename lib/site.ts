@@ -1,7 +1,10 @@
 export const site = "https://cells.bitop.dev";
 export const docs = "https://docs.cells.bitop.dev";
+export const source = "https://github.com/bitop-cells/cells-docs";
 export const docsLinks = {
   home: `${docs}/docs`,
+  installation: `${docs}/docs/operators/installation`,
+  hosts: `${docs}/docs/operators/hosts`,
   firstCell: `${docs}/docs/first-cell`,
   apps: `${docs}/docs/agents/apps`,
   deployment: `${docs}/docs/operators/deployment`,
@@ -13,6 +16,6 @@ export const docsLinks = {
   mcp: `${docs}/docs/agents/mcp`,
   limits: `${docs}/docs/reference/limits`,
 } as const;
-export const title = "Bitop Cells — Private cloud compute for coding agents";
+export const title = "Bitop Cells — A self-hosted cloud for coding agents";
 export const description =
-  "Give coding agents Linux machines on your private cloud. Launch Cells, run services, connect projects and resume work across chats with MCP.";
+  "Run Bitop Cells on your own Linux servers. Register a KVM host and let your coding agent launch private Firecracker microVMs through MCP.";

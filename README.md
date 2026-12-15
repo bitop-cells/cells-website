@@ -1,5 +1,7 @@
 # Bitop Cells website
 
+Bitop Cells runs on your own hardware. Start with [Install Bitop Cells](https://docs.cells.bitop.dev/docs/operators/installation) and [Register a worker](https://docs.cells.bitop.dev/docs/operators/hosts). The website is optional.
+
 The static product site for [cells.bitop.dev](https://cells.bitop.dev). The animated walkthrough follows a coding agent launching two Cells, connecting services, reconnecting and releasing the machines. The workspace captures use the released portal with fictional assignments and connection counts. The site makes no calls to a controller or signed-in workspace.
 
 ## Work locally
@@ -8,7 +10,7 @@ Use Node 22. Run `./check` to install locked dependencies, type-check, generate 
 
 - Edit the page in `app/page.tsx`, the playback controls in `components/example.tsx`, the animated diagram in `components/flow-scene.tsx` and `app/flow.css`, and the hero illustration in `public/machine.svg`.
 - Configure the documentation destination in `lib/site.ts`. Keep sign-in links off the product site. The [documentation](https://github.com/bitop-cells/cells-docs/tree/main/site) and [portal](https://github.com/bitop-cells/cells-web) have separate deployments.
-- Refresh logos and colors from [cells-assets](https://github.com/bitop-cells/cells-assets). The static copies keep the website build independent of any private repositories.
+- The walkthrough separates the agent computer from the controller and worker. Keyboard controls and reduced motion present the same five steps. Its artwork, fonts and sample workspace images are bundled locally.
 
 ## Package
 

@@ -1,44 +1,55 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { FlowScene } from "./flow-scene";
+import { FlowScene, beats } from "./flow-scene";
 import { Icon } from "./icons";
 
 const stages = [
   {
     name: "Launch",
     title: "Launch two Cells",
-    copy: "The agent requests two Ubuntu Cells with project networking for 30 minutes. The controller checks quota and places both on a worker.",
-    tool: "create_cell",
+    copy: "The agent asks for two Ubuntu Cells with project networking and a 30-minute lease. Your controller checks the runner’s quota and places both on one worker.",
+    why: "Each Cell is a Firecracker microVM with its own kernel. Your controller decides placement and enforces the quota and lease limits you set.",
+    tools: ["create_cell"],
     result: "2 Cells running",
   },
   {
     name: "Run",
     title: "Start the services",
-    copy: "The agent names the Cells web and api in the store project, uploads the app and starts both services. They still can’t reach each other.",
-    tool: "start_process",
+    copy: "The agent names the Cells web and api in the store project, uploads the app and starts a service in each. They still can’t reach each other.",
+    why: "Grouping Cells grants no network access. Nothing is open between them until the agent asks for a rule.",
+    tools: ["set_project", "upload_chunk", "start_process", "check_port"],
     result: "Web and API ready",
   },
   {
     name: "Connect",
     title: "Connect the services",
-    copy: "The agent lets the web server reach the API on port 8000 for five minutes. Neither Cell gets a public URL.",
-    tool: "connect_project",
+    copy: "The agent asks for one rule that lets web reach api on TCP port 8000 for five minutes. Only that path opens, and requests start to flow.",
+    why: "The rule works in one direction on one port and expires automatically. Both services stay off the public internet.",
+    tools: ["connect_project", "exec_cell"],
     result: "web → api · TCP 8000",
   },
   {
     name: "Resume",
     title: "Return in a new chat",
-    copy: "The chat closes. Both services keep running. A minute later the agent reconnects with the same runner and checks the original Cell IDs.",
-    tool: "list_cells",
+    copy: "The chat closes. Both services keep running and the leases keep counting down. A minute later a new chat on the same runner finds both Cells by ID and confirms the same boot.",
+    why: "Cells belong to the runner, so the work outlives any one chat. They run until they are deleted or the lease ends.",
+    tools: ["list_cells", "sandbox_status"],
     result: "2 existing Cells found",
   },
   {
     name: "Release",
     title: "Save files and release",
-    copy: "The agent saves the results, closes the connection and deletes both Cells. Their quota slots return once cleanup is verified.",
-    tool: "delete_cell",
+    copy: "The agent downloads the results, closes the connection and deletes both Cells. The runner checks that each machine and its scratch disk are gone.",
+    why: "Only the files you downloaded remain. A quota slot returns once its cleanup is verified.",
+    tools: ["download_chunk", "disconnect_project", "delete_cell"],
     result: "2 slots released",
   },
+] as const;
+
+const legend = [
+  ["call", "Tool call"],
+  ["service", "Private service traffic"],
+  ["file", "Files"],
 ] as const;
 
 type Mode = "auto" | "play" | "paused" | "selected" | "ended";
@@ -46,20 +57,24 @@ type Mode = "auto" | "play" | "paused" | "selected" | "ended";
 export function Example() {
   const [index, select] = useState(0);
   const [mode, setMode] = useState<Mode>("auto");
+  const [once, setOnce] = useState(false);
+  const [run, setRun] = useState(0);
   const [visible, setVisible] = useState(false);
   const [compact, setCompact] = useState(false);
   const [reduced, setReduced] = useState(true);
   const canvas = useRef<HTMLDivElement>(null);
   const stage = stages[index];
+  const last = stages.length - 1;
   const ended = mode === "ended";
   const playing = mode === "play" || (mode === "auto" && !reduced);
   const running = playing && visible;
   const motion = !reduced && (playing || mode === "paused");
+  const replay = ended || (mode === "selected" && index === last);
 
   useEffect(() => {
     const frame = canvas.current!;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const size = window.matchMedia("(max-width: 580px)");
+    const size = window.matchMedia("(max-width: 1080px)");
     const layout = () => setCompact(size.matches);
     const preferenceChanged = () => {
       setReduced(preference.matches);
@@ -83,6 +98,8 @@ export function Example() {
     );
     const restart = () => {
       select(0);
+      setOnce(false);
+      setRun((count) => count + 1);
       setMode(preference.matches ? "selected" : "play");
     };
     watch?.addEventListener("click", restart);
@@ -97,23 +114,37 @@ export function Example() {
     };
   }, []);
 
+  // The main button plays through to the end. Choosing a step plays that step
+  // once and rests on its finished picture.
   function toggle() {
     if (playing) {
       setMode("paused");
       return;
     }
-    if (ended || (mode === "selected" && index === stages.length - 1))
-      select(0);
+    if (mode !== "paused") {
+      if (replay) select(0);
+      setOnce(false);
+      setRun(run + 1);
+    }
     setMode("play");
+  }
+
+  function choose(step: number) {
+    select(step);
+    setRun(run + 1);
+    setOnce(!reduced);
+    setMode(reduced ? "selected" : "play");
   }
 
   function advance() {
     if (!playing) return;
-    if (index < stages.length - 1) select(index + 1);
+    if (once) {
+      setOnce(false);
+      setMode("selected");
+    } else if (index < last) select(index + 1);
     else setMode("ended");
   }
 
-  const replay = ended || (mode === "selected" && index === stages.length - 1);
   return (
     <section
       className="container walkthrough"
@@ -126,8 +157,9 @@ export function Example() {
           <h2 id="walkthrough-title">One agent. Two private Cells.</h2>
         </div>
         <p>
-          Follow a coding agent as it brings a web app online inside a private
-          project. This example uses an approved network connection.
+          Follow a coding agent as it brings a web app online on machines your
+          team hosts. This example uses a runner approved for project
+          networking.
         </p>
       </div>
       <div
@@ -136,106 +168,142 @@ export function Example() {
         data-running={running}
         data-motion={motion}
       >
-        <div className="chapters" role="group" aria-label="Walkthrough steps">
-          {stages.map((item, i) => (
-            <button
-              key={item.name}
-              type="button"
-              aria-pressed={i === index}
-              aria-label={item.title}
-              aria-controls="flow-frame"
-              onClick={() => {
-                select(i);
-                setMode("selected");
-              }}
-            >
-              <span className="chapter-number">
-                {i < index || ended ? (
-                  <Icon name="check" size={16} />
-                ) : (
-                  "0" + (i + 1)
-                )}
-              </span>
-              <span>
-                <strong>{item.title}</strong>
-                <span className="short-title">{item.name}</span>
-                <span className="chapter-copy">{item.copy}</span>
-              </span>
-            </button>
-          ))}
-        </div>
         <div
-          ref={canvas}
           id="flow-frame"
           className="flow-frame"
           role="group"
           aria-label="Animated example of a private project"
         >
           <div className="flow-bar">
-            <span>
-              <Icon name="box" size={17} /> store{" "}
-              <span className="flow-sample">Sample project</span>
-            </span>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={
-                playing
-                  ? "Pause walkthrough"
-                  : replay
-                    ? "Replay walkthrough"
-                    : "Play walkthrough"
-              }
+            <div
+              className="chapters"
+              role="group"
+              aria-label="Walkthrough steps"
             >
-              <Icon
-                name={playing ? "pause" : replay ? "replay" : "play"}
-                size={15}
-              />
-              {playing
-                ? "Pause"
-                : replay
-                  ? "Replay"
-                  : mode === "paused"
-                    ? "Resume"
-                    : "Play"}
-            </button>
+              {stages.map((item, i) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  aria-pressed={i === index}
+                  aria-label={item.title}
+                  onClick={() => choose(i)}
+                >
+                  <span
+                    className="chapter-track"
+                    data-complete={i < index || ended}
+                  >
+                    {i === index && (playing || mode === "paused") && (
+                      <span
+                        key={run}
+                        className="flow-clock"
+                        style={{ animationDuration: beats[i] + "s" }}
+                        onAnimationEnd={advance}
+                      />
+                    )}
+                  </span>
+                  <span className="chapter-number">
+                    {i < index || ended ? (
+                      <Icon name="check" size={13} />
+                    ) : (
+                      "0" + (i + 1)
+                    )}
+                  </span>
+                  <span className="chapter-name">{item.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flow-controls" role="group" aria-label="Playback">
+              <button
+                type="button"
+                className="flow-skip flow-back"
+                aria-label="Previous step"
+                disabled={index === 0}
+                onClick={() => choose(index - 1)}
+              >
+                <Icon name="arrow" size={16} />
+              </button>
+              <button
+                type="button"
+                className="flow-toggle"
+                onClick={toggle}
+                aria-label={
+                  playing
+                    ? "Pause walkthrough"
+                    : replay
+                      ? "Replay walkthrough"
+                      : "Play walkthrough"
+                }
+              >
+                <Icon
+                  name={playing ? "pause" : replay ? "replay" : "play"}
+                  size={14}
+                />
+                {playing
+                  ? "Pause"
+                  : replay
+                    ? "Replay"
+                    : mode === "paused"
+                      ? "Resume"
+                      : "Play"}
+              </button>
+              <button
+                type="button"
+                className="flow-skip"
+                aria-label="Next step"
+                disabled={index === last}
+                onClick={() => choose(index + 1)}
+              >
+                <Icon name="arrow" size={16} />
+              </button>
+            </div>
           </div>
-          <FlowScene
-            compact={compact}
-            stage={index}
-            running={running && motion}
-          />
-          <div className="flow-output">
-            <code>
-              <span aria-hidden="true">›</span>
-              {stage.tool}
-            </code>
-            <span className="flow-result">
-              <Icon name="check" size={16} />
-              {stage.result}
-            </span>
+          <div ref={canvas} className="flow-stage">
+            <FlowScene
+              compact={compact}
+              stage={index}
+              motion={motion}
+              running={running && motion}
+              run={run}
+            />
+            <ul className="flow-legend" aria-hidden="true">
+              {legend.map(([kind, text]) => (
+                <li key={kind} data-kind={kind}>
+                  <span />
+                  {text}
+                </li>
+              ))}
+              <li>Sample project · store</li>
+            </ul>
           </div>
-          <div className="flow-progress" aria-hidden="true">
-            {stages.map((item, i) => (
-              <span key={item.name} data-complete={i < index || ended}>
-                {i === index && (playing || mode === "paused") && (
-                  <span className="flow-clock" onAnimationEnd={advance} />
-                )}
+          <div
+            className="flow-caption"
+            aria-live={playing ? "off" : "polite"}
+            aria-atomic="true"
+          >
+            <div className="flow-what">
+              <span className="label">
+                Step {index + 1} of {stages.length}
               </span>
-            ))}
+              <h3>{stage.title}</h3>
+              <p>{stage.copy}</p>
+            </div>
+            <div className="flow-why">
+              <span className="label">Why it matters</span>
+              <p>{stage.why}</p>
+            </div>
+            <div className="flow-calls">
+              <span className="label">Agent calls</span>
+              <div className="flow-tools">
+                {stage.tools.map((tool) => (
+                  <code key={tool}>{tool}</code>
+                ))}
+              </div>
+              <p className="flow-result">
+                <Icon name="check" size={15} />
+                {stage.result}
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="mobile-caption">
-          <strong>{stage.title}</strong>
-          <p>{stage.copy}</p>
-        </div>
-        <div
-          className="flow-transcript"
-          aria-live={playing ? "off" : "polite"}
-          aria-atomic="true"
-        >
-          Step {index + 1} of {stages.length}. {stage.title}. {stage.copy}{" "}
-          {stage.tool}. {stage.result}.
         </div>
       </div>
     </section>

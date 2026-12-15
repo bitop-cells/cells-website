@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { Brand, Icon } from "./icons";
-import { docs } from "@/lib/site";
+import { docs, source } from "@/lib/site";
 
 export function Navigation() {
   const [open, toggle] = useState(false);
@@ -27,9 +27,12 @@ export function Navigation() {
           <a href="#compute">Compute</a>
           <a href="#workspace">Workspace</a>
           <a href="#networking">Networking</a>
-          <a href="#questions">FAQ</a>
+          <a href="#setup">Self-hosting</a>
           <a href={docs}>
-            Docs <Icon name="external" size={14} />
+            Docs
+          </a>
+          <a href={source}>
+            GitHub <Icon name="external" size={14} />
           </a>
         </nav>
         <button

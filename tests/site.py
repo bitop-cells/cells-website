@@ -45,18 +45,23 @@ with sync_playwright() as playwright:
             width
         )
         expect(page.locator("h1")).to_have_count(1)
-        expect(page.locator("h1")).to_contain_text("Cloud compute for")
-        expect(page.get_by_role("link", name="Get started")).to_have_attribute(
-            "href", "https://docs.cells.bitop.dev/docs/first-cell"
+        expect(page.locator("h1")).to_contain_text("Your cloud for")
+        expect(page.get_by_role("link", name="Install Cells")).to_have_attribute(
+            "href", "https://docs.cells.bitop.dev/docs/operators/installation"
         )
         for label, path in [
             ("Run an app", "agents/apps"),
+            ("Install the controller", "operators/installation"),
+            ("Register a worker", "operators/hosts"),
+            ("Launch your first Cell", "first-cell"),
             ("Deployment", "operators/deployment"),
             ("Fleet management", "operators/management"),
         ]:
-            expect(page.get_by_role("link", name=label, exact=True)).to_have_attribute(
+            expect(page.get_by_role("link", name=re.compile("^" + label + r"(?:\s|$)"))).to_have_attribute(
                 "href", "https://docs.cells.bitop.dev/docs/" + path
             )
+        expect(page.locator('nav a[href="https://github.com/bitop-cells/cells-docs"]')).to_have_text("GitHub")
+        expect(page.locator(".kicker")).to_contain_text("Self-hosted")
         expect(page.locator('a[href*="platform.cells.bitop.dev"]')).to_have_count(0)
         expect(page.get_by_role("link", name="Sign in")).to_have_count(0)
         expect(page.get_by_role("link", name="Read the My work guide")).to_have_attribute(
@@ -86,12 +91,19 @@ with sync_playwright() as playwright:
         flow = page.locator(".flow")
         steps = flow.locator(".chapters button")
         expect(steps).to_have_count(5)
+        assert flow.locator(".chapter-name").evaluate_all(
+            "tags => tags.length === 5 && tags.every(t => t.scrollWidth <= t.clientWidth)"
+        ), f"Clipped chapter name at {width}px"
         expect(flow).to_have_attribute("data-motion", "false")
         expect(flow).to_have_attribute("data-running", "false")
         expect(flow.locator(".flow-clock")).to_have_count(0)
         if os.getenv("CAPTURES"):
             captures = Path(os.environ["CAPTURES"])
             captures.mkdir(parents=True, exist_ok=True)
+            page.evaluate("""() => Promise.all([...document.images].map(img => {
+                img.loading = 'eager';
+                return img.decode();
+            }))""")
             page.screenshot(path=captures / f"home-{width}.png", full_page=True)
             compute.screenshot(path=captures / f"compute-{width}.png")
             page.evaluate("window.scrollTo(0, 0)")
@@ -117,14 +129,27 @@ with sync_playwright() as playwright:
             steps.nth(i).focus()
             page.keyboard.press("Enter")
             expect(steps.nth(i)).to_have_attribute("aria-pressed", "true")
-            expect(flow.locator(".flow-output code")).to_contain_text(tool)
+            expect(flow.locator(".flow-tools")).to_contain_text(tool)
             expect(flow.locator(".flow-result")).to_have_text(result)
             expect(flow.locator(".tcp")).to_have_count(int(i in (2, 3)))
             expect(flow.locator(".verified")).to_have_count(2 if i == 4 else 0)
-            expect(flow.locator(".flow-transcript")).to_contain_text("Step " + str(i + 1))
+            expect(flow.locator(".flow-caption")).to_contain_text("Step " + str(i + 1) + " of 5")
+            expect(flow.locator(".flow-why")).to_contain_text("Why it matters")
+            expect(flow.locator(".flow-scene .pkt")).to_have_count(0)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert flow.locator(".flow-frame").evaluate("e => e.scrollWidth <= e.clientWidth")
             assert flow.locator(".flow-scene").evaluate("e => e.animationsPaused()")
+            assert flow.locator(".flow-scene").evaluate(
+                "e => e.getAnimations({subtree: true}).length"
+            ) == 0
+            if os.getenv("CAPTURES"):
+                flow.screenshot(path=Path(os.environ["CAPTURES"]) / f"flow-{width}-{i + 1}.png")
+        expect(flow.get_by_role("button", name="Next step")).to_be_disabled()
+        flow.get_by_role("button", name="Previous step").click()
+        expect(flow).to_have_attribute("data-step", "3")
+        expect(flow.locator(".flow-result")).to_have_text("2 existing Cells found")
+        flow.get_by_role("button", name="Next step").click()
+        expect(flow).to_have_attribute("data-step", "4")
         flow.get_by_role("button", name="Replay walkthrough").click()
         expect(flow).to_have_attribute("data-step", "0")
         flow.get_by_role("button", name="Pause walkthrough").click()
@@ -151,7 +176,7 @@ with sync_playwright() as playwright:
         for title, limit in [
             ("Can my agent launch its own machine?", "isolated by default"),
             ("Can my agent launch its own machine?", "quota of 1 to 8"),
-            ("Can my agent launch its own machine?", "opt-in pilot"),
+            ("Where does Bitop Cells run?", "without Kubernetes or an account with Bitop"),
             ("Can my agent launch its own machine?", "compatible controller and launcher"),
             ("Can I run a Cell as a container?", "Firecracker microVM"),
             ("Can I run a Cell as a container?", "share the host kernel"),
@@ -202,8 +227,8 @@ with sync_playwright() as playwright:
     expect(flow).to_have_attribute("data-motion", "true")
     scene = flow.locator(".flow-scene")
     running_packet = """() => {
-        const e = document.querySelector('.flow-scene .pulse');
-        return e && getComputedStyle(e).visibility === 'visible' && e.getCTM().e > 120;
+        return [...document.querySelectorAll('.flow-scene .pkt')].some(e =>
+            getComputedStyle(e).visibility === 'visible' && e.getCTM().e > 200);
     }"""
     page.wait_for_function(running_packet)
     flow.get_by_role("button", name="Pause walkthrough").click()
@@ -221,12 +246,24 @@ with sync_playwright() as playwright:
         expect(flow).to_have_attribute("data-step", str(i))
         clock.evaluate("e => e.getAnimations()[0].finish()")
     expect(flow.get_by_role("button", name="Replay walkthrough")).to_be_visible()
-    expect(flow.locator('.flow-progress [data-complete="true"]')).to_have_count(5)
+    expect(flow.locator('.chapter-track[data-complete="true"]')).to_have_count(5)
+    expect(flow.locator(".verified")).to_have_count(2)
+    expect(flow.locator(".flow-clock")).to_have_count(0)
+    # Choosing a step plays it once, then rests on its finished picture.
+    flow.get_by_role("button", name="Connect the services").click()
+    expect(flow).to_have_attribute("data-step", "2")
+    expect(flow).to_have_attribute("data-running", "true")
+    expect(flow).to_have_attribute("data-motion", "true")
+    clock.evaluate("e => e.getAnimations()[0].finish()")
+    expect(flow).to_have_attribute("data-step", "2")
+    expect(flow).to_have_attribute("data-motion", "false")
+    expect(flow.locator(".tcp")).to_have_count(1)
+    expect(flow.get_by_role("button", name="Play walkthrough")).to_be_visible()
     page.get_by_role("link", name="Watch the flow").click()
     expect(flow).to_have_attribute("data-step", "0")
     expect(flow).to_have_attribute("data-running", "true")
     page.emulate_media(reduced_motion="reduce")
     expect(flow).to_have_attribute("data-running", "false")
-    expect(flow.locator(".pulse").first).to_be_hidden()
+    expect(flow.locator(".flow-scene .pkt")).to_have_count(0)
     print("PASS autoplay, moving packet, pause, visibility, completion, replay and reduced motion")
     browser.close()

@@ -48,7 +48,7 @@ const networkingCards = [
 const questions = [
   [
     "Can my agent launch its own machine?",
-    "Yes. This is an opt-in pilot. An operator connects a dedicated, trusted runner to your agent through a compatible controller and launcher. Each runner has a quota of 1 to 8 Cells. Your agent can launch, run commands, transfer files, stop, restart and delete its own machines. Cells are isolated by default.",
+    "Yes. You enable compute by connecting a dedicated runner through a compatible controller and launcher. Only give this identity to an agent you trust to run shell commands. Each runner has a quota of 1 to 8 Cells. Your agent can launch, run commands, transfer files, stop, restart and delete its own machines. Cells are isolated by default.",
   ],
   [
     "Can I run a Cell as a container?",
@@ -56,11 +56,11 @@ const questions = [
   ],
   [
     "Can my agent use an interactive terminal?",
-    "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. Interactive terminals are still experimental. In an isolated Firecracker microVM, an agent resized a terminal, interrupted a command with Ctrl-C and reconnected without repeating input.",
+    "An Ubuntu Cell supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. Interactive terminals are still experimental. In an isolated Firecracker microVM, an agent resized a terminal, interrupted a command with Ctrl-C and reconnected without repeating input.",
   ],
   [
     "Can I open my agent’s Cell in a browser?",
-    "My work shows your agent’s Cells, their status and the time left on each lease. In the pilot, ask the agent to show you a file or run a command. We tested temporary browser access in an isolated Ubuntu Cell. The agent could offer read-only files or a terminal for up to two minutes. Only the linked member could accept, and signing out ended access. These controls are still experimental.",
+    "My work shows your agent’s Cells, their status and the time left on each lease. Ask the agent to show you a file or run a command. We tested temporary browser access in an isolated Ubuntu Cell. The agent could offer read-only files or a terminal for up to two minutes. Only the linked member could accept, and signing out ended access. These controls are still experimental.",
   ],
   [
     "Can I sync local edits to a Cell?",
@@ -80,7 +80,7 @@ const questions = [
   ],
   [
     "Can I open a running app in my browser?",
-    "In the pilot, your agent can test the app inside its Cell. An operator can use cells-ctl preview-app to try a reviewed page in offline Chromium, or cells-ctl forward for up to eight authenticated reads of the service root. Each response is limited to 64 KiB. Access ends within 60 seconds, and a restarted Cell needs a fresh link. We also tested a one-use snapshot in My work. Only the signed-in member linked to the agent could open the image. Snapshots are still in testing.",
+    "Your agent can test the app inside its Cell. An operator can use cells-ctl preview-app to try a reviewed page in offline Chromium, or cells-ctl forward for up to eight authenticated reads of the service root. Each response is limited to 64 KiB. Access ends within 60 seconds, and a restarted Cell needs a fresh link. We also tested a one-use snapshot in My work. Only the signed-in member linked to the agent could open the image. Snapshots are still in testing.",
   ],
   [
     "What happens if the agent disconnects?",
@@ -99,8 +99,8 @@ const questions = [
     "Download the files you need before the lease ends. After deletion, the runner checks that both the machine and its scratch disk are gone. An uncertain result keeps the slot reserved until cleanup is verified.",
   ],
   [
-    "How do I get access?",
-    "Bitop Cells is in private pilot. Ask your administrator to connect a dedicated compute runner to your coding agent through the Model Context Protocol (MCP). Your team controls who can launch machines and which networks they can reach.",
+    "Where does Bitop Cells run?",
+    "You host it on machines you control. Start with a private controller, PostgreSQL and a Linux worker with KVM. Connect your agent through a local MCP launcher. A browser portal and an OpenID Connect provider are optional. You can run the first Cell without Kubernetes or an account with Bitop.",
   ],
 ];
 
@@ -117,21 +117,21 @@ export default function Home() {
             <div className="pitch">
               <div className="label kicker">
                 <span aria-hidden="true" />
-                Bitop Cells · Private pilot
+                Self-hosted · Firecracker microVMs
               </div>
               <h1>
-                Cloud compute for
+                Your cloud for
                 <br />
                 <em>coding agents.</em>
               </h1>
               <p>
-                Give your agents private Linux machines they can launch, connect
-                and return to across chats. Your team runs the cloud and
-                controls access, quotas and lease limits.
+                Run Bitop Cells on your own servers. Your agent can start a
+                Linux machine, run an app and come back to it in a new chat.
+                You choose who gets access and how long each machine lasts.
               </p>
               <div className="buttons">
-                <a href={docsLinks.firstCell} className="primary">
-                  Get started <Icon name="arrow" />
+                <a href={docsLinks.installation} className="primary">
+                  Install Cells <Icon name="arrow" />
                 </a>
                 <a className="subtle" href="#workflow">
                   <Icon name="play" size={14} /> Watch the flow
@@ -238,6 +238,34 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <section className="setup" id="setup" aria-labelledby="setup-title">
+          <div className="container setup-inner">
+            <div>
+              <div className="label">Self-hosting</div>
+              <h2 id="setup-title">Start with one host.</h2>
+              <p>
+                A Linux server with KVM runs your Cells. The controller keeps
+                track of leases in PostgreSQL. Start with the command line
+                and add a browser workspace when you need it.
+              </p>
+            </div>
+            <ol>
+              {[
+                [docsLinks.installation, "Install the controller", "Build from source and prepare PostgreSQL."],
+                [docsLinks.hosts, "Register a worker", "Verify its identity and connect over private TLS."],
+                [docsLinks.firstCell, "Launch your first Cell", "Ask your agent to create a file, reconnect and clean up."],
+              ].map(([href, title, detail], i) => (
+                <li key={href}>
+                  <a href={href}>
+                    <span className="label" aria-hidden="true">0{i + 1}</span>
+                    <span><strong>{title}</strong>{detail}</span>
+                    <Icon name="arrow" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
         <section className="container questions" id="questions">
           <div>
             <h2>Common questions</h2>
@@ -262,6 +290,7 @@ export default function Home() {
         <div className="container">
           <Brand />
           <nav aria-label="Footer">
+            <a href="#questions">FAQ</a>
             <a href={docsLinks.compute}>Agent compute</a>
             <a href={docsLinks.apps}>Run an app</a>
             <a href={docsLinks.deployment}>Deployment</a>
