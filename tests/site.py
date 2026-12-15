@@ -178,6 +178,8 @@ with sync_playwright() as playwright:
             ("Can my agent launch its own machine?", "quota of 1 to 8"),
             ("Where does Bitop Cells run?", "without Kubernetes or an account with Bitop"),
             ("Can my agent launch its own machine?", "compatible controller and launcher"),
+            ("How do I limit how many Cells an agent can use?", "Stopped Cells still count"),
+            ("How do I limit how many Cells an agent can use?", "Editing quotas in the browser is experimental"),
             ("Can I run a Cell as a container?", "Firecracker microVM"),
             ("Can I run a Cell as a container?", "share the host kernel"),
             ("Can I run a Cell as a container?", "between a container and a microVM"),

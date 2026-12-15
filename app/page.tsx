@@ -51,6 +51,10 @@ const questions = [
     "Yes. You enable compute by connecting a dedicated runner through a compatible controller and launcher. Only give this identity to an agent you trust to run shell commands. Each runner has a quota of 1 to 8 Cells. Your agent can launch, run commands, transfer files, stop, restart and delete its own machines. Cells are isolated by default.",
   ],
   [
+    "How do I limit how many Cells an agent can use?",
+    "Set the quota for its dedicated runner in the controller’s account configuration. With a quota of three, a web server and an API in separate Cells leave one slot for a test database. Stopped Cells still count. Save the files you need and delete a Cell to free its slot after cleanup is verified. Editing quotas in the browser is experimental.",
+  ],
+  [
     "Can I run a Cell as a container?",
     "Today every Cell runs in a Firecracker microVM with its own kernel. We plan to offer containers as an explicit choice because they share the host kernel. The goal is to use the same commands, leases and private networking for both, including connections between a container and a microVM. Two offline test containers exchanged HTTP through the existing project policy. Managed container launches are still in development.",
   ],
