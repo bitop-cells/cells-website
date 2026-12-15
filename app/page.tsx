@@ -83,6 +83,10 @@ const questions = [
     "An agent can start a server, run a build or test an API against a database inside an Ubuntu Cell. Bring your dependencies or use an approved HTTPS runner. For a repeatable check, an executor can run approved scripts from a pinned Git revision on BusyBox or Ubuntu.",
   ],
   [
+    "Can my agent start with a compiler installed?",
+    "Standard Cells start with Ubuntu or BusyBox. Ask your agent to check which tools are present, bring a small Linux binary or use an approved HTTPS connection to install dependencies. We tested a prebuilt Ubuntu image with Go in an isolated lab. The agent compiled and tested a program offline and ran it again after restart. That image is still experimental.",
+  ],
+  [
     "Can I open a running app in my browser?",
     "Your agent can test the app inside its Cell. An operator can use cells-ctl preview-app to try a reviewed page in offline Chromium, or cells-ctl forward for up to eight authenticated reads of the service root. Each response is limited to 64 KiB. Access ends within 60 seconds, and a restarted Cell needs a fresh link. We also tested a one-use snapshot in My work. Only the signed-in member linked to the agent could open the image. Snapshots are still in testing.",
   ],
