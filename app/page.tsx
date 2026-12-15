@@ -59,6 +59,10 @@ const questions = [
     "The pilot supports a persistent Bash shell. Your agent can send a line, read the output and reconnect later. Interactive terminals are still experimental. In an isolated Firecracker microVM, an agent resized a terminal, interrupted a command with Ctrl-C and reconnected without repeating input.",
   ],
   [
+    "Can I open my agent’s Cell in a browser?",
+    "My work shows your agent’s Cells, their status and the time left on each lease. In the pilot, ask the agent to show you a file or run a command. We tested temporary browser access in an isolated Ubuntu Cell. The agent could offer read-only files or a terminal for up to two minutes. Only the linked member could accept, and signing out ended access. These controls are still experimental.",
+  ],
+  [
     "Can I sync local edits to a Cell?",
     "Yes. Run the sync helper on your computer and choose the files to send to a running Ubuntu Cell. For up to five minutes, it copies the selection into a fresh directory whenever the contents change. It preserves earlier copies and stops if it detects conflicting guest edits. The agent gets no access to your local folders.",
   ],
