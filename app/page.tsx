@@ -83,6 +83,10 @@ const questions = [
     "An agent can start a server, run a build or test an API against a database inside an Ubuntu Cell. Bring your dependencies or use an approved HTTPS runner. For a repeatable check, an executor can run approved scripts from a pinned Git revision on BusyBox or Ubuntu.",
   ],
   [
+    "Can my agent reuse the same setup?",
+    "Save the image, size, architecture and lease in your project instructions. A fresh Cell gets a clean disk. To keep files, reconnect to the original Cell before its lease ends. We also tested named launch templates in a private lab. Standard installations still use explicit launch settings.",
+  ],
+  [
     "Can my agent start with a compiler installed?",
     "Standard Cells start with Ubuntu or BusyBox. Ask your agent to check which tools are present, bring a small Linux binary or use an approved HTTPS connection to install dependencies. We tested a prebuilt Ubuntu image with Go in an isolated lab. The agent compiled and tested a program offline and ran it again after restart. That image is still experimental.",
   ],

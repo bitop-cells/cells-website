@@ -200,6 +200,8 @@ with sync_playwright() as playwright:
             ("Can my agent’s Cells talk to each other?", "Two live VMs on separate workers"),
             ("What happens if the agent disconnects?", "Reconnect by Cell ID"),
             ("What can my agent run?", "test an API against a database"),
+            ("Can my agent reuse the same setup?", "A fresh Cell gets a clean disk"),
+            ("Can my agent reuse the same setup?", "named launch templates in a private lab"),
             ("Can my agent start with a compiler installed?", "Ubuntu or BusyBox"),
             ("Can my agent start with a compiler installed?", "compiled and tested a program offline"),
             ("Can my agent start with a compiler installed?", "still experimental"),
