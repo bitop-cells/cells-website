@@ -173,6 +173,8 @@ with sync_playwright() as playwright:
             ("Can I open a running app in my browser?", "cells-ctl preview-app"),
             ("Can I open a running app in my browser?", "eight authenticated reads"),
             ("Can I open a running app in my browser?", "a restarted Cell needs a fresh link"),
+            ("Can I open a running app in my browser?", "signed-in member linked to the agent"),
+            ("Can I open a running app in my browser?", "Snapshots are still in testing."),
             ("Can an agent leave a test server running overnight?", "up to two hours for an offline project"),
         ]:
             question = page.locator("details").filter(has_text=title)
